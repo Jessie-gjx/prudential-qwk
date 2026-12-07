@@ -1,0 +1,9 @@
+best {'m__n_estimators': 500, 'm__min_child_weight': 10, 'm__max_depth': 6, 'm__learning_rate': 0.1, 'm__colsample_bytree': 0.8}
+
+[XGBoost分类] 参数 {'m__n_estimators': 500, 'm__min_child_weight': 10, 'm__max_depth': 6, 'm__learning_rate': 0.1, 'm__colsample_bytree': 0.8}；嵌套 5 折 ...
+      折1: n_train=40378 QWK=0.6558
+      折2: n_train=40378 QWK=0.6515
+      折3: n_train=40378 QWK=0.6483
+      折4: n_train=40379 QWK=0.6599
+      折5: n_train=40379 QWK=0.6641
+  XGBoost分类: CV 0.6559±0.0057 | 测试 0.6569

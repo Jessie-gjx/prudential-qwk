@@ -1,0 +1,13 @@
+
+=== [1/2] GBDT分类 ===
+
+[GBDT分类] 搜索：6 组 × 5 折，打分=neg_expected_MAE
+    搜索完成 2107s  best CV MAE=1.3273  {'m__l2_regularization': 0.24400607090817547, 'm__learning_rate': 0.05, 'm__max_bins': 128, 'm__max_leaf_nodes': 63, 'm__min_samples_leaf': 100}
+    嵌套 5 折 QWK ...
+      折1: n_train=40378 QWK=0.6533
+      折2: n_train=40378 QWK=0.6477
+      折3: n_train=40378 QWK=0.6479
+C:\Users\15319\.workbuddy\binaries\python\envs\default\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py:444: UserWarning: resource_tracker: There appear to be 1 leaked folder objects to clean up at shutdown: {'C:\\Users\\15319\\AppData\\Local\\Temp\\joblib_memmapping_folder_43292_534daa1780b84d6f9254dfe55207d010_6aea31c274a94f388b861413c6bcba6e': 1}
+  warnings.warn(
+C:\Users\15319\.workbuddy\binaries\python\envs\default\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py:468: UserWarning: resource_tracker: C:\Users\15319\AppData\Local\Temp\joblib_memmapping_folder_43292_534daa1780b84d6f9254dfe55207d010_6aea31c274a94f388b861413c6bcba6e: FileNotFoundError(2, '系统找不到指定的文件。')
+  warnings.warn('resource_tracker: %s: %r' % (name, e))

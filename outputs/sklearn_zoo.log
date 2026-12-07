@@ -1,0 +1,7 @@
+[续跑] 已完成 16 个，待跑 3 个
+模型                    硬标签     期望+切点     MAE      耗时
+梯度提升(sklearn)      0.5306    0.6249   1.427    107s
+AdaBoost           0.3254    0.5099   2.488     80s
+MLP(128,64)        0.5555    0.6299   1.341     57s
+
+-> outputs/sklearn_zoo.csv, figures/fig9_sklearn_zoo.png

@@ -1,0 +1,19 @@
+
+=== [1/2] GBDT分类 ===
+
+[GBDT分类] 搜索：6 组 × 5 折，打分=neg_expected_MAE
+    搜索完成 3341s  best CV MAE=1.3273  {'m__l2_regularization': 0.24400607090817547, 'm__learning_rate': 0.05, 'm__max_bins': 128, 'm__max_leaf_nodes': 63, 'm__min_samples_leaf': 100}
+    嵌套 5 折 QWK ...
+      折1: n_train=40378 QWK=0.6533
+      折2: n_train=40378 QWK=0.6475
+      折3: n_train=40378 QWK=0.6478
+      折4: n_train=40379 QWK=0.6582
+      折5: n_train=40379 QWK=0.6639
+    CV QWK=0.6542±0.0063 | 切点=[2.63, 3.64, 4.47, 5.12, 5.62, 6.23, 6.88]
+
+=== [2/2] GBDT回归 ===
+    已有结果行，跳过（--force 可重跑）
+
+ model  cv_qwk_mean  cv_qwk_std
+GBDT回归     0.655785    0.005233
+GBDT分类     0.654154    0.006260

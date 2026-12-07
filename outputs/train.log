@@ -1,0 +1,69 @@
+[1/4] 读取数据与特征工程 ...
+    原始 (59381, 128) -> 建模矩阵 (59381, 132); 删除常量列 0 个
+    训练集 (47504, 132), 验证集 (11877, 132)
+
+[2/4] (1/7) 逻辑回归 —— 随机搜索调参
+    最佳 CV MAE=1.3099  用时 60s
+    参数 {'m__C': np.float64(1.1103027007359598), 'm__solver': 'newton-cg'}
+    生成 OOF 分数 ...
+    >> QWK 四舍五入=0.5430 | 切点优化=0.5773 | MAE=1.2918 | Spearman=0.6312
+
+[2/4] (2/7) K近邻 —— 随机搜索调参
+    最佳 CV MAE=1.5400  用时 161s
+    参数 {'m__n_neighbors': 34, 'm__p': 1, 'm__weights': 'distance'}
+    生成 OOF 分数 ...
+    >> QWK 四舍五入=0.4020 | 切点优化=0.5600 | MAE=1.5384 | Spearman=0.6139
+
+[2/4] (3/7) SVM(RBF核) —— 随机搜索调参
+    最佳 CV MAE=1.4150  用时 81s
+    参数 {'m__alpha': np.float64(0.0001256104370001356), 'm__epsilon': 0.0, 'ny__gamma': np.float64(0.0019117376123375925), 'ny__n_components': 400}
+    生成 OOF 分数 ...
+    >> QWK 四舍五入=0.4998 | 切点优化=0.5944 | MAE=1.4226 | Spearman=0.6522
+
+[2/4] (4/7) 随机森林 —— 随机搜索调参
+    最佳 CV MAE=1.3925  用时 109s
+    参数 {'m__min_samples_leaf': 1, 'm__max_features': 0.25, 'm__max_depth': 28}
+    生成 OOF 分数 ...
+    >> QWK 四舍五入=0.5825 | 切点优化=0.6416 | MAE=1.3857 | Spearman=0.7058
+
+[2/4] (5/7) 梯度提升树 —— 随机搜索调参
+    最佳 CV MAE=1.3385  用时 56s
+    参数 {'m__min_samples_leaf': 120, 'm__max_leaf_nodes': 63, 'm__max_iter': 800, 'm__learning_rate': 0.06, 'm__l2_regularization': 5.0}
+    生成 OOF 分数 ...
+    >> QWK 四舍五入=0.6105 | 切点优化=0.6532 | MAE=1.3362 | Spearman=0.7098
+
+[2/4] (6/7) XGBoost —— 随机搜索调参
+    最佳 CV MAE=1.3341  用时 35s
+    参数 {'m__subsample': 0.7, 'm__reg_lambda': 5.0, 'm__n_estimators': 400, 'm__min_child_weight': 30, 'm__max_depth': 9, 'm__learning_rate': 0.05, 'm__colsample_bytree': 0.9}
+    生成 OOF 分数 ...
+    >> QWK 四舍五入=0.6140 | 切点优化=0.6545 | MAE=1.3305 | Spearman=0.7121
+
+[2/4] (7/7) LightGBM —— 随机搜索调参
+    最佳 CV MAE=1.3323  用时 41s
+    参数 {'m__subsample': 0.7, 'm__num_leaves': 63, 'm__n_estimators': 400, 'm__min_child_samples': 60, 'm__learning_rate': 0.05, 'm__colsample_bytree': 0.9}
+    生成 OOF 分数 ...
+    >> QWK 四舍五入=0.6136 | 切点优化=0.6562 | MAE=1.3300 | Spearman=0.7108
+
+[3/4] 学习曲线（随机森林 / LightGBM）...
+    随机森林 n=7125: train QWK=0.9680 valid QWK=0.6046
+    随机森林 n=15201: train QWK=0.9597 valid QWK=0.6194
+    随机森林 n=23276: train QWK=0.9560 valid QWK=0.6230
+    随机森林 n=31352: train QWK=0.9518 valid QWK=0.6266
+    随机森林 n=39428: train QWK=0.9487 valid QWK=0.6357
+    随机森林 n=47504: train QWK=0.9436 valid QWK=0.6384
+    LightGBM n=7125: train QWK=0.9524 valid QWK=0.6023
+    LightGBM n=15201: train QWK=0.8817 valid QWK=0.6334
+    LightGBM n=23276: train QWK=0.8412 valid QWK=0.6436
+    LightGBM n=31352: train QWK=0.8152 valid QWK=0.6531
+    LightGBM n=39428: train QWK=0.7966 valid QWK=0.6514
+    LightGBM n=47504: train QWK=0.7809 valid QWK=0.6549
+
+[4/4] 完成，总耗时 23.1 分钟
+    model  qwk_naive  qwk_cuts      mae     rmse  spearman
+ LightGBM   0.613642  0.656186 1.330009 1.832883  0.710760
+  XGBoost   0.614045  0.654530 1.330463 1.832215  0.712130
+    梯度提升树   0.610526  0.653222 1.336164 1.836967  0.709797
+     随机森林   0.582455  0.641638 1.385694 1.862822  0.705837
+SVM(RBF核)   0.499757  0.594370 1.422595 2.045580  0.652155
+     逻辑回归   0.542974  0.577337 1.291825 2.297723  0.631158
+      K近邻   0.402037  0.560048 1.538352 2.120281  0.613857

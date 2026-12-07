@@ -1,0 +1,7 @@
+﻿mean_test_score,mean_train_score,std_test_score,rank_test_score,params
+1.3323526764482907,1.2041479380990583,0.004146001680775067,1,"{'m__l2_regularization': np.float64(0.24400607090817547), 'm__learning_rate': 0.05, 'm__max_bins': 128, 'm__max_leaf_nodes': 63, 'm__min_samples_leaf': 100}"
+1.3332558766144504,1.2027556366576764,0.006127250085676291,2,"{'m__l2_regularization': np.float64(0.068706142826133), 'm__learning_rate': 0.03, 'm__max_bins': 255, 'm__max_leaf_nodes': 63, 'm__min_samples_leaf': 50}"
+1.3361954192182535,1.1983840243658987,0.006353703077092222,3,"{'m__l2_regularization': np.float64(0.03148911647956861), 'm__learning_rate': 0.03, 'm__max_bins': 128, 'm__max_leaf_nodes': 63, 'm__min_samples_leaf': 20}"
+1.336643164406611,1.250547042697723,0.002859771314566949,4,"{'m__l2_regularization': np.float64(0.014618962793704957), 'm__learning_rate': 0.08, 'm__max_bins': 128, 'm__max_leaf_nodes': 31, 'm__min_samples_leaf': 100}"
+1.3415551112229895,1.243743193627256,0.005007682294983957,5,"{'m__l2_regularization': np.float64(0.0016813042706040676), 'm__learning_rate': 0.05, 'm__max_bins': 255, 'm__max_leaf_nodes': 31, 'm__min_samples_leaf': 20}"
+1.3517040053711185,1.298303456460321,0.005075878661292977,6,"{'m__l2_regularization': np.float64(0.29507066707905333), 'm__learning_rate': 0.05, 'm__max_bins': 255, 'm__max_leaf_nodes': 15, 'm__min_samples_leaf': 20}"

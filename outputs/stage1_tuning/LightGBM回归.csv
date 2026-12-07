@@ -1,0 +1,9 @@
+﻿mean_test_score,mean_train_score,std_test_score,rank_test_score,params
+1.327059696220401,1.0740071276046033,0.007116606336180429,1,"{'m__subsample': 1.0, 'm__num_leaves': 127, 'm__n_estimators': 400, 'm__min_child_samples': 120, 'm__learning_rate': 0.03, 'm__colsample_bytree': 0.7}"
+1.3284490359027392,1.0677179352371702,0.006748617999474686,2,"{'m__subsample': 1.0, 'm__num_leaves': 63, 'm__n_estimators': 700, 'm__min_child_samples': 20, 'm__learning_rate': 0.03, 'm__colsample_bytree': 0.5}"
+1.3297207526382873,1.1993292486604759,0.00570491303702669,3,"{'m__subsample': 0.8, 'm__num_leaves': 31, 'm__n_estimators': 700, 'm__min_child_samples': 60, 'm__learning_rate': 0.03, 'm__colsample_bytree': 0.7}"
+1.3305307046829453,1.144189346953312,0.006377046726026587,4,"{'m__subsample': 1.0, 'm__num_leaves': 63, 'm__n_estimators': 400, 'm__min_child_samples': 20, 'm__learning_rate': 0.03, 'm__colsample_bytree': 0.9}"
+1.3336929684505547,1.086366551962161,0.006968217961342643,5,"{'m__subsample': 0.8, 'm__num_leaves': 31, 'm__n_estimators': 400, 'm__min_child_samples': 20, 'm__learning_rate': 0.1, 'm__colsample_bytree': 0.7}"
+1.3358840767906202,1.261237909798,0.00510168204679521,6,"{'m__subsample': 0.8, 'm__num_leaves': 31, 'm__n_estimators': 400, 'm__min_child_samples': 120, 'm__learning_rate': 0.03, 'm__colsample_bytree': 0.7}"
+1.3397182781527472,1.2488525509351664,0.005778616460882925,7,"{'m__subsample': 0.8, 'm__num_leaves': 31, 'm__n_estimators': 400, 'm__min_child_samples': 20, 'm__learning_rate': 0.03, 'm__colsample_bytree': 0.7}"
+1.3517097467465826,0.7134147650358227,0.010022514707307613,8,"{'m__subsample': 0.8, 'm__num_leaves': 127, 'm__n_estimators': 400, 'm__min_child_samples': 60, 'm__learning_rate': 0.1, 'm__colsample_bytree': 0.7}"

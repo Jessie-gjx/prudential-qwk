@@ -1,0 +1,10 @@
+
+=== [1/1] LightGBM分类 ===
+
+[LightGBM分类] 搜索：5 组 × 5 折，打分=neg_expected_MAE
+C:\Users\15319\.workbuddy\binaries\python\envs\default\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py:444: UserWarning: resource_tracker: There appear to be 2 leaked file objects to clean up at shutdown: {'C:\\Users\\15319\\AppData\\Local\\Temp\\joblib_memmapping_folder_45824_e9e176dd8ad4488d898b68bd702f5b81_a1d233fae49147ca9a2b1ce87c63d790\\45824-1418045676512-5d417680fe304618b2d82abb7caf6eff.pkl': 2, 'C:\\Users\\15319\\AppData\\Local\\Temp\\joblib_memmapping_folder_45824_e9e176dd8ad4488d898b68bd702f5b81_a1d233fae49147ca9a2b1ce87c63d790\\45824-1418045676512-aecd415ee402405abf7e5b5c84bfa7b2.pkl': 2}
+  warnings.warn(
+C:\Users\15319\.workbuddy\binaries\python\envs\default\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py:444: UserWarning: resource_tracker: There appear to be 2 leaked folder objects to clean up at shutdown: {'C:\\Users\\15319\\AppData\\Local\\Temp\\joblib_memmapping_folder_45824_e9e176dd8ad4488d898b68bd702f5b81_dd5ba167bd834fcaa37027a74a817503': 1, 'C:\\Users\\15319\\AppData\\Local\\Temp\\joblib_memmapping_folder_45824_e9e176dd8ad4488d898b68bd702f5b81_a1d233fae49147ca9a2b1ce87c63d790': 1}
+  warnings.warn(
+C:\Users\15319\.workbuddy\binaries\python\envs\default\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py:468: UserWarning: resource_tracker: C:\Users\15319\AppData\Local\Temp\joblib_memmapping_folder_45824_e9e176dd8ad4488d898b68bd702f5b81_dd5ba167bd834fcaa37027a74a817503: FileNotFoundError(2, '系统找不到指定的文件。')
+  warnings.warn('resource_tracker: %s: %r' % (name, e))

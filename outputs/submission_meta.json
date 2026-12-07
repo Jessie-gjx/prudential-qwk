@@ -1,0 +1,31 @@
+{
+  "submitted_model": "XGBoost回归",
+  "lock_model": "XGBoost回归",
+  "params_raw": {
+    "m__subsample": 0.7,
+    "m__n_estimators": 300,
+    "m__min_child_weight": 10,
+    "m__max_depth": 8,
+    "m__learning_rate": 0.03,
+    "m__colsample_bytree": 0.7
+  },
+  "params_md5": "d817e69a1383",
+  "lock_params_md5": "d817e69a1383",
+  "params_match_lock": true,
+  "n_train_full": 59381,
+  "n_test_kaggle": 19765,
+  "cuts": [
+    2.681895220555572,
+    3.755876426631822,
+    4.331155124917856,
+    5.003554986045236,
+    5.538263240702093,
+    6.276687108985707,
+    6.720964178822163
+  ],
+  "full_oof_qwk": 0.6583130556748624,
+  "cv_qwk_mean": 0.658240637881576,
+  "local_test_qwk": 0.652536,
+  "generated_at": "2026-12-07T23:35:48",
+  "note": "提交模型 = 锁定模型 = CV 冠军单模型。有序二分类堆叠 CV 0.6620 因口径不同（59,381 vs 50,473）且未参与测试集评估，不作提交。"
+}

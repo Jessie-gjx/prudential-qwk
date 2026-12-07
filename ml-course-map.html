@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机器学习八讲 · 知识地图</title>
+<style>
+:root{
+  --bg:#FBFAF7; --card:#FFFFFF; --line:#E6E3DA; --line2:#D3D1C7;
+  --ink:#2C2C2A; --ink2:#5F5E5A; --ink3:#888780;
+  --blue:#185FA5; --blue-l:#E6F1FB; --blue-s:#B5D4F4;
+  --purple:#534AB7; --purple-l:#EEEDFE; --purple-s:#CECBF6;
+  --teal:#0F6E56; --teal-l:#E1F5EE; --teal-s:#9FE1CB;
+  --amber:#854F0B; --amber-l:#FAEEDA; --amber-s:#FAC775;
+  --red:#A32D2D; --red-l:#FCEBEB;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:48px 28px 96px}
+h1{font-size:30px;font-weight:600;margin:0 0 10px;letter-spacing:-.3px}
+h2{font-size:21px;font-weight:600;margin:64px 0 8px;padding-top:20px;border-top:1px solid var(--line)}
+h2 .num{color:var(--ink3);font-weight:400;font-size:15px;margin-right:10px;font-family:var(--mono)}
+h3{font-size:16px;font-weight:600;margin:28px 0 8px}
+h4{font-size:14px;font-weight:600;margin:18px 0 6px;color:var(--ink2)}
+p{margin:10px 0}
+.lead{font-size:16px;color:var(--ink2);margin:0 0 28px;max-width:760px}
+code{font-family:var(--mono);font-size:13px;background:#F1EFE8;padding:1px 5px;border-radius:4px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px}
+.nav a{font-size:13px;color:var(--ink2);text-decoration:none;padding:5px 12px;
+  border:1px solid var(--line2);border-radius:999px;background:var(--card)}
+.nav a:hover{color:var(--blue);border-color:var(--blue-s)}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px;background:var(--card)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--ink2);background:#F7F5EF;font-size:12.5px;
+  text-transform:none;letter-spacing:.2px;border-bottom:1px solid var(--line2)}
+td code{font-size:12.5px}
+tr:last-child td{border-bottom:none}
+.tbl-wrap{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin:18px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card .tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;
+  margin-bottom:8px;font-family:var(--mono)}
+.card h4{margin:0 0 4px;font-size:16px;color:var(--ink)}
+.card .what{font-size:13.5px;color:var(--ink2);margin:6px 0}
+.card .task{font-size:12.5px;color:var(--ink3);margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2)}
+.card .fml{font-family:var(--mono);font-size:12.5px;color:var(--blue);background:var(--blue-l);
+  padding:8px 10px;border-radius:6px;margin:8px 0 0;overflow-x:auto;white-space:nowrap}
+.b-a{background:var(--blue-l);color:var(--blue)}
+.b-b{background:var(--blue-l);color:var(--blue)}
+.b-c{background:var(--purple-l);color:var(--purple)}
+.b-d{background:var(--blue-l);color:var(--blue)}
+.chain{display:flex;flex-direction:column;gap:0;margin:16px 0}
+.step{display:grid;grid-template-columns:118px 1fr;gap:14px;align-items:start;
+  padding:12px 0;border-bottom:1px dashed var(--line2)}
+.step:last-child{border-bottom:none}
+.step .who{font-family:var(--mono);font-size:12px;color:var(--blue);padding-top:1px}
+.step .what b{font-size:14px}
+.step .what div{font-size:13.5px;color:var(--ink2)}
+.note{border-left:3px solid var(--amber-s);background:var(--amber-l);padding:12px 16px;
+  border-radius:0 8px 8px 0;margin:16px 0;font-size:13.5px;color:#633806}
+.note b{color:#412402}
+.key{border-left:3px solid var(--purple-s);background:var(--purple-l);padding:12px 16px;
+  border-radius:0 8px 8px 0;margin:16px 0;font-size:13.5px;color:#3C3489}
+.key b{color:#26215C}
+.quad{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:16px 0}
+.quad div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.quad span{display:block;font-family:var(--mono);font-size:11.5px;color:var(--ink3);margin-bottom:4px}
+.quad p{margin:0;font-size:13.5px;color:var(--ink2)}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:12px 16px;margin:8px 0}
+details summary{cursor:pointer;font-size:14px;color:var(--ink);font-weight:500}
+details[open] summary{margin-bottom:8px;color:var(--blue)}
+details p{font-size:13.5px;color:var(--ink2);margin:6px 0}
+.qn{color:var(--ink3);font-family:var(--mono);font-size:12px;margin-right:6px}
+.foot{margin-top:72px;padding-top:20px;border-top:1px solid var(--line);
+  font-size:12.5px;color:var(--ink3)}
+@media(max-width:620px){
+  .wrap{padding:32px 18px 64px}
+  h1{font-size:24px}
+  .step{grid-template-columns:1fr;gap:4px}
+  th,td{padding:7px 9px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>机器学习八讲 · 知识地图</h1>
+<p class="lead">
+这八份课件出自同一本教材（Bishop《PRML》）的主干，不是八个孤立主题。
+本页做两件事：给每个方法定位（它解决什么任务），以及画出它们之间的演化关系。
+</p>
+
+<div class="nav">
+  <a href="#quad">四元组定位</a>
+  <a href="#eight">八讲速查</a>
+  <a href="#chain">三条演化链</a>
+  <a href="#unify">统一模板</a>
+  <a href="#latent">隐变量族</a>
+  <a href="#ens">集成专章</a>
+  <a href="#pick">选型流程</a>
+  <a href="#quiz">自测 12 问</a>
+</div>
+
+<h2 id="quad"><span class="num">01</span>用四元组给任何方法定位</h2>
+<p>任何一个机器学习方法，都可以用四个格子说清楚。把这个填法记牢，八讲就不会再串线。</p>
+
+<div class="quad">
+  <div><span>① 任务</span><p>预测什么：回归 / 分类 / 密度 / 降维 / 序列</p></div>
+  <div><span>② 表示</span><p>模型容量从哪来：线性 → 固定基函数 → 核 → 可学习表示 → 模型组合</p></div>
+  <div><span>③ 准则</span><p>怎么算"好"：ERM → +正则 → MLE → MAP → 全贝叶斯</p></div>
+  <div><span>④ 数据</span><p>变量是否全观测：全观测 / 含隐变量（需要 EM 或变分）</p></div>
+</div>
+
+<div class="tbl-wrap">
+<table>
+<thead><tr><th style="width:150px">方法</th><th>任务</th><th>表示</th><th>准则</th><th>数据</th><th style="width:74px">讲次</th></tr></thead>
+<tbody>
+<tr><td>最小二乘 / 多项式回归</td><td>回归</td><td>固定基函数 φ</td><td>平方损失（= 高斯噪声下 MLE）</td><td>全观测</td><td>1、2</td></tr>
+<tr><td>岭回归</td><td>回归</td><td>固定基函数 φ</td><td>平方损失 + L2（= 高斯先验下 MAP）</td><td>全观测</td><td>1、2</td></tr>
+<tr><td>贝叶斯岭回归</td><td>回归</td><td>固定基函数 φ</td><td>全贝叶斯 + 证据近似</td><td>全观测</td><td>2</td></tr>
+<tr><td>感知器</td><td>二分类</td><td>线性 + 阶跃</td><td>感知器准则（无概率输出）</td><td>全观测</td><td>2</td></tr>
+<tr><td>逻辑回归 / softmax</td><td>分类</td><td>线性 + sigmoid/softmax</td><td>交叉熵（= Bernoulli MLE）</td><td>全观测</td><td>2</td></tr>
+<tr><td>GLM / 泊松回归</td><td>计数、非负回归</td><td>线性 + 链接函数</td><td>指数族 MLE</td><td>全观测</td><td>2</td></tr>
+<tr><td>朴素贝叶斯</td><td>分类</td><td>属性条件独立</td><td>生成式（联合分布 MLE + 平滑）</td><td>全观测</td><td>1</td></tr>
+<tr><td>SVM</td><td>分类</td><td><b>核</b>（隐式高维）</td><td>hinge + L2（= 最大间隔）</td><td>全观测</td><td>3</td></tr>
+<tr><td>SVR</td><td>回归</td><td><b>核</b></td><td>ε-不敏感 + L2</td><td>全观测</td><td>3</td></tr>
+<tr><td>KDE / KNN</td><td>密度估计 / 分类</td><td>非参数（样本即模型）</td><td>无（局部平均）</td><td>全观测</td><td>4</td></tr>
+<tr><td>核岭回归 / 高斯过程</td><td>回归 / 分类</td><td><b>核</b></td><td>L2 / <b>全贝叶斯</b>（带方差）</td><td>全观测</td><td>4</td></tr>
+<tr><td>GMM / K-means</td><td>聚类、密度</td><td>混合高斯</td><td>MLE</td><td><b>含隐变量 → EM</b></td><td>5</td></tr>
+<tr><td>PCA / 概率 PCA</td><td>降维、可视化</td><td>线性高斯隐变量</td><td>MLE（≈ 最大方差）</td><td><b>含隐变量 → EM</b></td><td>6</td></tr>
+<tr><td>HMM</td><td>序列标注、时序</td><td>离散状态马尔科夫链</td><td>MLE</td><td><b>含隐变量 → EM</b></td><td>6</td></tr>
+<tr><td>MLP / 深度网络</td><td>通用</td><td><b>可学习表示</b></td><td>交叉熵/平方 + 各类正则</td><td>全观测</td><td>7</td></tr>
+<tr><td>RF / GBDT / XGB / LGBM</td><td>通用（表格最强）</td><td><b>模型组合</b></td><td>各自损失 + 结构正则</td><td>全观测</td><td>8</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="eight"><span class="num">02</span>八讲速查</h2>
+
+<div class="grid">
+  <div class="card">
+    <span class="tag b-a">A 看懂问题</span>
+    <h4>讲 1　引言</h4>
+    <p class="what">多项式回归、ERM、过拟合/欠拟合、L2 正则、MLE、MAP、贝叶斯定理、贝叶斯决策论、朴素贝叶斯。全课的<b>语法层</b>——定义"模型、损失、正则、决策"这套语言。</p>
+    <p class="fml">E(w) = ½Σ(y(xₙ,w) − tₙ)² + λ/2‖w‖²</p>
+    <p class="task">任务：建立框架｜关键结论：高斯噪声下 MLE ≡ 最小二乘；高斯先验下 MAP ≡ L2 正则</p>
+  </div>
+
+  <div class="card">
+    <span class="tag b-a">A 看懂问题</span>
+    <h4>讲 2　线性模型</h4>
+    <p class="what">基函数回归、正规方程、SGD、岭回归、贝叶斯岭回归、感知器、逻辑回归、softmax、指数族/GLM、泊松回归。全课的<b>基线</b>：φ 固定，只学线性组合。</p>
+    <p class="fml">w = (ΦᵀΦ)⁻¹Φᵀt</p>
+    <p class="task">任务：回归 / 二分类 / 多分类 / 计数回归</p>
+  </div>
+
+  <div class="card">
+    <span class="tag b-b">B 换表示</span>
+    <h4>讲 4　核方法</h4>
+    <p class="what">核函数、KDE、带宽、KNN、核回归、岭回归的等价核、对偶表示、高斯过程、贝叶斯优化。核不是一种模型，是<b>表示层的通用替换术</b>：不写 φ，只用 k(x,x′)。</p>
+    <p class="fml">a = (K + λI)⁻¹t ,  y = k(x)ᵀa</p>
+    <p class="task">任务：密度估计 / 分类 / 回归 / 超参搜索（GP 当代理模型）</p>
+  </div>
+
+  <div class="card">
+    <span class="tag b-b">B 换表示</span>
+    <h4>讲 3　支持向量机</h4>
+    <p class="what">几何间隔与函数间隔、最大间隔、拉格朗日对偶、KKT、软间隔 ξ、hinge 损失、SVR。讲 2 的线性模型 + 讲 4 的核 + "最大化间隔"这条几何原则。</p>
+    <p class="fml">min ½‖w‖² + CΣξₙ  s.t. tₙy(xₙ) ≥ 1 − ξₙ</p>
+    <p class="task">任务：二分类 / 回归｜副产品：解的稀疏性（只有支持向量 aₙ &gt; 0）</p>
+  </div>
+
+  <div class="card">
+    <span class="tag b-c">C 挖隐结构</span>
+    <h4>讲 5　混合模型与 EM</h4>
+    <p class="what">概率图、GMM、EM、K-means 作为 EM 的极限、混合伯努利、EM 做贝叶斯线性回归、变分推断。EM 不是某个模型，是<b>含隐变量时的通用估计算法模板</b>。</p>
+    <p class="fml">E: γₙₖ = p(zₙ=k | xₙ)  →  M: 重估 π, μ, Σ</p>
+    <p class="task">任务：聚类 / 密度估计 / 缺失数据下的参数估计</p>
+  </div>
+
+  <div class="card">
+    <span class="tag b-c">C 挖隐结构</span>
+    <h4>讲 6　潜变量</h4>
+    <p class="what">PCA 原始版 → 概率 PCA → EM 版 PCA；HMM（一阶/二阶马尔科夫链、状态空间模型、Baum-Welch）。讲 5 的 EM 模板的<b>两个具体应用</b>：连续隐变量与时序隐变量。</p>
+    <p class="fml">x = Wz + μ + ε ,  z ~ N(0, I)</p>
+    <p class="task">任务：降维 / 可视化 / 序列标注</p>
+  </div>
+
+  <div class="card">
+    <span class="tag b-d">D 加表示力</span>
+    <h4>讲 7　神经网络</h4>
+    <p class="what">神经元与激活函数、MLP、反向传播、自动微分、PyTorch、minibatch SGD、初始化、标准化、dropout / 早停 / 权重衰减。逻辑回归<b>堆多层的直接后果</b>：φ 从人设变可学。</p>
+    <p class="fml">h⁽ˡ⁾ = σ(W⁽ˡ⁾h⁽ˡ⁻¹⁾ + b⁽ˡ⁾)</p>
+    <p class="task">任务：通用｜本质变化：表示学习，端到端取代分阶段</p>
+  </div>
+
+  <div class="card">
+    <span class="tag b-d">D 加表示力</span>
+    <h4>讲 8　集成模型</h4>
+    <p class="what">Committee、Stacking、Bagging、CART、随机森林、Boosting、GBDT、XGBoost、LightGBM。不产生新假设空间，只负责<b>组合已有模型</b>。</p>
+    <p class="fml">F_M(x) = F_{M−1}(x) + ρ·h_M(x)</p>
+    <p class="task">任务：提升精度（表格数据上的默认答案）</p>
+  </div>
+</div>
+
+<h2 id="chain"><span class="num">03</span>三条演化链</h2>
+<p>把八讲看成三条独立的生长线，比按周记忆有效得多。起点都是讲 1 的概率框架和讲 2 的线性模型。</p>
+
+<h3>链 1　核线：把内积当作唯一原料</h3>
+<div class="chain">
+  <div class="step"><div class="who">讲 2</div><div class="what"><b>线性回归的正规方程</b>
+    <div>需要显式构造 Φ（N×M 矩阵）并求逆。M 一大，算不动，也没法用"比样本数还高的维度"。</div></div></div>
+  <div class="step"><div class="who">讲 4</div><div class="what"><b>换写成对偶形式</b>
+    <div>w = Σ aₙφ(xₙ)，所有 φ 只以 ΦΦᵀ = K 的形式出现。参数个数从 M 变成 N，却只依赖内积。</div></div></div>
+  <div class="step"><div class="who">讲 4</div><div class="what"><b>于是可以用隐式的高维 φ</b>
+    <div>既然 φ 不必写出来，就能用 RBF 核——对应无穷维特征空间。这是"核技巧"的全部内容。</div></div></div>
+  <div class="step"><div class="who">讲 3</div><div class="what"><b>加一条几何原则：最大化间隔</b>
+    <div>在对偶形式上再要求"间隔最大"，就得到 SVM。副产品：解自动稀疏（只有支持向量 aₙ&gt;0），因为 KKT 互补松弛。</div></div></div>
+  <div class="step"><div class="who">讲 4</div><div class="what"><b>换贝叶斯视角：高斯过程</b>
+    <div>GP 的后验均值 m(x) = kᵀC⁻¹t，和核岭回归的解 a = (K+λI)⁻¹t 是同一个式子，区别只是 GP 多给了后验方差。</div></div></div>
+  <div class="step"><div class="who">讲 4 尾</div><div class="what"><b>把 GP 拿去调参</b>
+    <div>贝叶斯优化 = 用 GP 当代理模型拟合"超参 → 验证分数"，再用采集函数（UCB / PI / EI）决定下一个试点。讲 4 在这里闭环。</div></div></div>
+</div>
+
+<div class="key">
+<b>一句话记住这条线：</b>kernel ridge、GP 后验均值、SVM 决策函数，三者都能写成
+<code>Σ aₙk(x,xₙ) + b</code>。核方法不是"一类模型"，而是"一种表示替换术"，可以套到回归、分类、降维（kernel PCA）、聚类上。
+</div>
+
+<h3>链 2　神经线：人工设的 φ 变成学出来的 φ</h3>
+<div class="chain">
+  <div class="step"><div class="who">讲 2</div><div class="what"><b>逻辑回归是单层网络</b>
+    <div>p(C₁|φ) = σ(wᵀφ(x))。此时 φ 是人选的（多项式、高斯基函数），表示能力由人决定。</div></div></div>
+  <div class="step"><div class="who">讲 7</div><div class="what"><b>把输出接到下一层的输入</b>
+    <div>堆 L 层，中间层自动成为"学出来的特征"。这是从"分阶段学习"到"端到端学习"的转折点。</div></div></div>
+  <div class="step"><div class="who">讲 7</div><div class="what"><b>反向传播 = 链式法则</b>
+    <div>自动微分只是把链式法则工程化。讲 1 的"表示 + 损失 + 优化"三件套原封不动，只是优化从闭式解变成 SGD。</div></div></div>
+  <div class="step"><div class="who">讲 7</div><div class="what"><b>表示变复杂后，正则化更重要</b>
+    <div>dropout、权重衰减、早停、标准化——全都是讲 1 那条 <code>损失 + λΩ</code> 的各种变形，只是 Ω 换了形式。</div></div></div>
+</div>
+
+<h3>链 3　隐变量线：EM 模板的三次复用</h3>
+<div class="chain">
+  <div class="step"><div class="who">讲 1</div><div class="what"><b>MLE 有个隐含前提</b>
+    <div>数据全部被观测到。一旦有隐变量 z，似然里出现 <code>log Σ_z p(x,z)</code>，求和卡在 log 里面，直接求导做不下去。</div></div></div>
+  <div class="step"><div class="who">讲 5</div><div class="what"><b>EM 解决它</b>
+    <div>E 步：用当前参数算 z 的后验，把隐变量"补"成期望（软分配）。M 步：按完全数据做一次普通 MLE。两步都在抬高同一个下界，所以似然单调不减。</div></div></div>
+  <div class="step"><div class="who">讲 5</div><div class="what"><b>K-means 是 GMM 的硬极限</b>
+    <div>令所有分量 Σ = εI 且 ε → 0，责任度从软分配退化成 0/1 硬分配，EM 就退化成 K-means。</div></div></div>
+  <div class="step"><div class="who">讲 6</div><div class="what"><b>z 换成连续低维坐标 → 概率 PCA</b>
+    <div>MLE 的解恰好是前 M 个主特征向量，其余驻点是鞍点。EM 版可以处理缺失值、也能扩展到大规模数据。</div></div></div>
+  <div class="step"><div class="who">讲 6</div><div class="what"><b>z 换成时序离散状态 → HMM</b>
+    <div>E 步变成前向-后向算法，M 步重估转移矩阵与发射矩阵，合起来就是 Baum-Welch。</div></div></div>
+  <div class="step"><div class="who">讲 5 尾</div><div class="what"><b>后验算不出来时 → 变分推断</b>
+    <div>用一个可解分布 q 去逼近真后验，循环更新各个因子。这是 EM 的推广，也是深度生成模型的入口。</div></div></div>
+</div>
+
+<h2 id="unify"><span class="num">04</span>一个式子统一所有监督方法</h2>
+<p>这是全课最值钱的一行公式。所有监督方法（含集成）都长这个样子，差别只在 <code>L</code>、<code>Ω</code> 和 <code>f</code> 的取法：</p>
+<p style="text-align:center;font-family:var(--mono);font-size:16px;background:var(--card);
+   border:1px solid var(--line);border-radius:10px;padding:16px;margin:18px 0">
+min<sub>θ</sub>　Σ<sub>n</sub> L( y<sub>n</sub> , f(x<sub>n</sub>;θ) )　+　λ·Ω(θ)
+</p>
+
+<div class="tbl-wrap">
+<table>
+<thead><tr><th style="width:150px">方法</th><th>损失 L</th><th>正则 Ω</th><th>为什么是这个组合</th></tr></thead>
+<tbody>
+<tr><td>最小二乘</td><td>平方误差</td><td>无</td><td>高斯噪声下的负对数似然</td></tr>
+<tr><td>岭回归</td><td>平方误差</td><td>‖w‖²</td><td>高斯先验下的负对数先验（MAP）</td></tr>
+<tr><td>逻辑回归</td><td>交叉熵</td><td>0 或 ‖w‖²</td><td>Bernoulli 似然的负对数</td></tr>
+<tr><td>SVM</td><td>hinge <code>max(0, 1−yt)</code></td><td>‖w‖²</td><td>铰链损失 = 间隔约束的罚函数</td></tr>
+<tr><td>SVR</td><td>ε-不敏感</td><td>‖w‖²</td><td>容差带内不罚，带外线性罚</td></tr>
+<tr><td>朴素贝叶斯</td><td>0-1 损失的期望</td><td>拉普拉斯平滑</td><td>生成式，直接对联合分布建模</td></tr>
+<tr><td>MAP / 贝叶斯</td><td>负对数似然</td><td>负对数先验</td><td>正则项 = 先验的化身</td></tr>
+<tr><td><b>XGBoost</b></td><td>损失的<b>二阶</b>泰勒展开</td><td><b>γT + ½λΣwⱼ²</b></td><td>T 是叶子数，w 是叶子权重</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="note">
+<b>重点看最后一行。</b>XGBoost 的正则项 <code>γT + ½λΣwⱼ²</code> 和岭回归的 <code>½λ‖w‖²</code> 是同一个东西——
+只不过参数从"权重向量 w"变成了"树的叶子权重"。所以讲 8 不是新框架，
+它是在<b>同一个"损失 + 正则"模板下换了参数化方式</b>：参数从 w 变成了一堆树。
+</div>
+
+<h2 id="latent"><span class="num">05</span>隐变量族的对照表</h2>
+<p>讲 5 和讲 6 看起来是两个主题，其实是一张表的三行。区别只在"隐变量 z 是什么类型"。</p>
+
+<div class="tbl-wrap">
+<table>
+<thead><tr><th style="width:96px">讲次</th><th>隐变量 z 是什么</th><th>模型</th><th>E 步在做什么</th><th>典型任务</th></tr></thead>
+<tbody>
+<tr><td>讲 5</td><td>离散、样本间独立（簇归属）</td><td>GMM</td><td>算"责任度" γₙₖ：第 n 个点属于第 k 个高斯的概率</td><td>聚类、密度估计</td></tr>
+<tr><td>讲 5</td><td>同上，但方差 → 0</td><td>K-means</td><td>责任度退化为 0/1（最近中心）</td><td>聚类</td></tr>
+<tr><td>讲 5</td><td>离散、0/1 特征</td><td>混合伯努利</td><td>同上，注意这是"二值图"模型</td><td>文档聚类、协同过滤</td></tr>
+<tr><td>讲 5</td><td>参数 w 本身被当成隐变量</td><td>EM 做贝叶斯线性回归</td><td>算 w 的后验</td><td>小样本回归</td></tr>
+<tr><td>讲 6</td><td>连续低维坐标</td><td>概率 PCA</td><td>算 z 的后验均值与协方差</td><td>降维、可视化、去噪</td></tr>
+<tr><td>讲 6</td><td>离散、沿时间有马尔科夫依赖</td><td>HMM</td><td>前向-后向：算每时刻处于各状态的概率</td><td>序列标注、语音、时序</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><b>判别记忆法：</b>隐变量"独立同分布" → 讲 5 的 GMM；隐变量"是坐标" → 讲 6 的 PCA；
+隐变量"有时间箭头" → 讲 6 的 HMM。三者共用同一个 EM 引擎。</p>
+
+<h2 id="ens"><span class="num">06</span>集成专章：它和普通方法是什么关系</h2>
+
+<p>一句话：<b>集成不产生新的假设空间，它在已有模型之上加一层组合策略。</b>
+讲 1 到讲 7 的所有模型，到了讲 8 里地位完全平等，统一叫"基学习器"。</p>
+
+<h3>三种组合策略的动机完全不同</h3>
+<div class="tbl-wrap">
+<table>
+<thead><tr><th style="width:110px">策略</th><th>怎么组合</th><th>降低什么</th><th>需要什么样的基学习器</th><th>代表</th></tr></thead>
+<tbody>
+<tr><td><b>Stacking</b></td><td>再训一个元学习器，输入是基模型的预测</td><td>组合误差（学最优权重）</td><td>越多样越好，任何模型都行</td><td>异质集成</td></tr>
+<tr><td><b>Bagging</b></td><td>有放回采样训 M 个模型，再平均</td><td><b>方差</b></td><td><b>不稳定</b>的模型（深树最典型）</td><td>随机森林</td></tr>
+<tr><td><b>Boosting</b></td><td>串行，每个新模型拟合前面的残差/梯度</td><td><b>偏差</b></td><td><b>弱</b>模型（浅树、树桩）</td><td>GBDT / XGBoost / LightGBM</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="note">
+<b>关键判断：</b>Bagging 线性回归几乎没有收益。因为最小二乘对样本扰动不敏感（低方差），
+平均一堆几乎一样的模型，等于什么都没做。这就是为什么讲 8 必须先讲 <b>CART</b>——
+树是典型的高方差模型，剪不剪枝、换个样本，树形就完全变了。Bagging 的收益全部来自这种不稳定性。
+</div>
+
+<h3>随机森林 = Bagging + 随机属性选择</h3>
+<p>Bagging 只做<b>样本扰动</b>，随机森林在此之上给每个节点再加一层<b>属性扰动</b>
+（从 d 个特征里随机抽 k 个再选最优分裂）。这让各棵树之间的相关性 ρ 下降，
+而集成的方差大约是 <code>ρσ² + (1−ρ)σ²/M</code>——M 再大也压不掉 ρσ² 那一项，
+所以"去相关"比"多训几棵树"更值钱。这是 RF 比普通 Bagging 强的原因。</p>
+
+<h3>Boosting 的关键一跃：把提升看成函数空间里的梯度下降</h3>
+<p>GBDT 的洞见是：不必要求"每棵树拟合残差"，只要损失可微，每棵树拟合<b>负梯度</b>就行。
+平方损失下负梯度恰好等于残差，于是普通 GBDT 是它的特例。换成 logistic 损失就得到分类 GBDT，
+换成 Poisson 损失就得到计数回归。这一步让 boosting 从"算法"升级成"框架"。</p>
+
+<div class="tbl-wrap">
+<table>
+<thead><tr><th style="width:110px">版本</th><th>相对上一代的改进</th><th>来自哪一讲的思想</th></tr></thead>
+<tbody>
+<tr><td>AdaBoost</td><td>按错误率给样本加权，串行纠错</td><td>—</td></tr>
+<tr><td>GBDT</td><td>拟合负梯度 → 可推广到任意可微损失</td><td>讲 1 的"损失函数"抽象</td></tr>
+<tr><td>XGBoost</td><td>① 损失二阶泰勒展开 ② 显式正则 Ω=γT+½λΣw² ③ <b>列采样</b> ④ 稀疏感知分裂 ⑤ 列块并行</td><td>②=讲 1 正则；③=<b>借自随机森林</b></td></tr>
+<tr><td>LightGBM</td><td>leaf-wise 生长、直方图分桶、原生类别特征</td><td>工程优化，思想同源</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="key">
+<b>最容易被忽略的一点：</b>XGBoost 的"列采样"直接借自随机森林。
+也就是说 <b>Bagging 和 Boosting 在工程上早就融合了</b>——
+现代 GBDT 既是"串行降偏差"，也带"随机降方差"的成分。所以别把它们当成对立的两派。
+</div>
+
+<h2 id="pick"><span class="num">07</span>拿到一个任务，怎么选</h2>
+<div class="chain">
+  <div class="step"><div class="who">① 先看任务</div><div class="what"><b>有标签吗？</b>
+    <div>有 → 监督（讲 1–4、7、8）；没有 → 密度/聚类/降维（讲 5、6）。</div></div></div>
+  <div class="step"><div class="who">② 看数据形态</div><div class="what"><b>样本间独立还是有序？</b>
+    <div>有序（时间、文本、语音）→ 先考虑 HMM 这类序列模型（讲 6）；独立 → 走常规路线。</div></div></div>
+  <div class="step"><div class="who">③ 看样本量</div><div class="what"><b>n 小还是 n 大？</b>
+    <div>n 很小（几百）→ 强正则/贝叶斯（岭回归、GP），因为先验能补信息；
+    n 很大 → 核方法 O(n³) 求逆吃不消，转向树集成或神经网络。</div></div></div>
+  <div class="step"><div class="who">④ 看特征类型</div><div class="what"><b>表格还是稠密信号？</b>
+    <div>表格（异构列、有缺失、有类别）→ 树集成几乎总是首选；
+    图像/语音/文本 → 神经网络（讲 7）。</div></div></div>
+  <div class="step"><div class="who">⑤ 看要不要不确定性</div><div class="what"><b>只要点预测，还是要置信区间？</b>
+    <div>要区间 → 贝叶斯路线（贝叶斯岭回归、GP、变分）；只要点 → 频率派即可。</div></div></div>
+  <div class="step"><div class="who">⑥ 最后才谈集成</div><div class="what"><b>单个模型够不够？</b>
+    <div>不够再上集成：基模型不稳定 → Bagging/RF；基模型偏差大 → Boosting；
+    想要最后一两个千分点 → Stacking。</div></div></div>
+</div>
+
+<h2 id="quiz"><span class="num">08</span>自测 12 问</h2>
+<p>能答上这 12 题，八讲之间的连线就真的通了。点开看答案。</p>
+
+<details><summary><span class="qn">Q1</span>为什么高斯噪声假设下，MLE 等价于最小二乘？</summary>
+<p>因为 <code>t = y(x,w) + ε, ε~N(0,β⁻¹)</code> 时，负对数似然里唯一依赖 w 的项就是 <code>β/2·Σ(y−t)²</code>，
+其余项与 w 无关。所以 argmax 似然 = argmin 平方误差。</p></details>
+
+<details><summary><span class="qn">Q2</span>MAP 和正则化是什么关系？</summary>
+<p>同一个东西的两种说法。<code>log p(w|D) ∝ log p(D|w) + log p(w)</code>，第二项就是正则项。
+高斯先验给出 L2（岭回归），拉普拉斯先验给出 L1（Lasso）。</p></details>
+
+<details><summary><span class="qn">Q3</span>判别函数、判别式模型、生成式模型，各举一例。</summary>
+<p>判别函数：直接 x→类别，无概率。例：感知器、SVM。<br>
+判别式：建模 p(C|x)。例：逻辑回归。<br>
+生成式：建模 p(x|C)p(C) 或 p(x,C)，能采样造数据。例：朴素贝叶斯、GMM。</p></details>
+
+<details><summary><span class="qn">Q4</span>为什么 SVM 的对偶形式只依赖核函数？</summary>
+<p>因为对偶问题里所有 φ 都以 <code>φ(xₙ)ᵀφ(xₘ)</code> 的内积形式出现，记成 <code>k(xₙ,xₘ)</code> 即可。
+φ 本身再也不用出现，于是可以换成任意合法核（对应任意高维甚至无穷维特征空间）。</p></details>
+
+<details><summary><span class="qn">Q5</span>SVM 的解为什么是稀疏的？</summary>
+<p>KKT 互补松弛条件：<code>aₙ[tₙy(xₙ) − 1] = 0</code>。
+对间隔边界外侧的点（严格大于 1），必须 aₙ = 0。只有落在边界上或违反边界的点（支持向量）才有 aₙ &gt; 0。
+这也是为什么 SVM 预测只需存支持向量。</p></details>
+
+<details><summary><span class="qn">Q6</span>核岭回归和 GP 的后验均值，为什么形式一样？</summary>
+<p>核岭回归 a = (K+λI)⁻¹t，对应噪声方差 β⁻¹ = λ 的 GP，其 C = K + β⁻¹I，
+后验均值 m(x) = kᵀC⁻¹t。两者是同一个线性方程组的不同推导路径。
+GP 的增量在于：多给了后验方差，能表达"这里我没把握"。</p></details>
+
+<details><summary><span class="qn">Q7</span>EM 为什么保证似然单调不减？</summary>
+<p>因为 E 步构造的是对数似然的一个下界（ELBO），且在当前参数处该下界与似然相切；
+M 步最大化这个下界，于是似然只会上升或不变。本质是在做坐标上升。</p></details>
+
+<details><summary><span class="qn">Q8</span>K-means 是 GMM 的什么极限？</summary>
+<p>令所有分量的协方差 Σₖ = εI 且 ε → 0。此时责任度 γₙₖ 变成 0/1 的硬分配
+（哪个高斯离得近就归谁），E 步 = 分配、M 步 = 重算中心，就是 K-means。</p></details>
+
+<details><summary><span class="qn">Q9</span>概率 PCA 的 MLE 解为什么是主特征向量？</summary>
+<p>概率 PCA 假设 <code>x = Wz + μ + ε</code>，对 W 求极大似然，得到的驻点中只有
+"W 的列张成前 M 个主特征向量方向"那组是最大值，其余都是鞍点。也就是说 PCA 是概率 PCA 在
+高斯线性假设下的一个特例解。</p></details>
+
+<details><summary><span class="qn">Q10</span>Bagging 为什么能降方差、不能降偏差？</summary>
+<p>M 个模型平均后方差约为 ρσ² + (1−ρ)σ²/M，比单个模型小；但每个基模型的期望不变，
+所以平均后的偏差还是那个偏差。要降偏差必须换策略（Boosting 或换更强的模型）。</p></details>
+
+<details><summary><span class="qn">Q11</span>XGBoost 相比 GBDT 具体改了什么？</summary>
+<p>五条：① 损失做二阶泰勒展开（用 Hessian，收敛更快更准）；② 目标函数里显式加正则
+<code>Ω = γT + ½λΣw²</code> 控制树复杂度；③ 列采样（借自随机森林，降方差）；
+④ 稀疏感知分裂，自动处理缺失值；⑤ 列块预排序支持并行与分布式。</p></details>
+
+<details><summary><span class="qn">Q12</span>为什么 Bagging 线性回归几乎没用，但 Bagging 决策树很强？</summary>
+<p>Bagging 只压方差。<b>线性回归是低方差模型</b>（换一批样本，系数几乎不变），
+平均一堆相同的模型等于没做；<b>深决策树是高方差模型</b>（换一批样本，树结构剧变），
+平均才有效。所以"用不用 Bagging"取决于基模型的方差，而不是取决于任务。</p></details>
+
+<div class="foot">
+依据：Bishop《Pattern Recognition and Machine Learning》第 1、3、4、6、7、9、12、13、14 章；
+邱锡鹏《神经网络与深度学习》第 4–7 章（激活函数、反向传播、优化）。
+课件版权归授课教师所有，本页仅为知识结构梳理。
+</div>
+
+</div>
+</body>
+</html>

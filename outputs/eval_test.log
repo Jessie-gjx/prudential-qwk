@@ -1,0 +1,2 @@
+usage: evaluate_test.py [-h] [--model MODEL] [--force]
+evaluate_test.py: error: unrecognized arguments: --all

@@ -1,0 +1,21 @@
+# 原始数据：Kaggle 竞赛数据按条款不再分发，下载方式见 README
+data/
+
+# 归档与中间校验
+_archive/
+.verify/
+.workbuddy/
+*.zip
+report.html
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# 编辑器
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,4 @@
+﻿variant,calibration,cv_qwk_mean,cv_qwk_std,cv_qwk_folds,cv_mae,cv_spearman,seconds,note
+XGB回归+offset,offset,0.6550282454486366,0.006377657114144391,0.6650 | 0.6506 | 0.6597 | 0.6522 | 0.6476,1.3446238516332871,0.7122222413885522,162.8,"objective=reg:squarederror, eta=0.05, depth=6, min_child_weight=240, subsample=0.9, colsample_bytree=0.67, 700 轮；校准=逐类 offset"
+XGB泊松回归+切点,cuts,0.6603822499536793,0.006617162929551778,0.6694 | 0.6555 | 0.6674 | 0.6558 | 0.6539,1.3309622366999598,0.7157607741707029,317.1,"objective=count:poisson, eta=0.05, depth=6, min_child_weight=240, subsample=0.9, colsample_bytree=0.67, 800 轮；校准=7 切点"
+有序二分类堆叠(7×XGB),cuts,0.6619781320141064,0.005643542325007065,0.6696 | 0.6597 | 0.6676 | 0.6575 | 0.6554,1.341931899620323,0.7227503146932412,1711.5,"7 个 binary:logistic(eta=0.05, depth=5, 350 轮)，5 折 OOF；P(y=i) 由差分得，Kaggle 预测用 5 折模型平均"

@@ -1,0 +1,14 @@
+{
+  "model": "XGBoost回归",
+  "locked_at": "2026-12-07T23:36:51",
+  "params_md5": "d817e69a1383",
+  "params": {
+    "m__subsample": "0.7",
+    "m__n_estimators": "300",
+    "m__min_child_weight": "10",
+    "m__max_depth": "8",
+    "m__learning_rate": "0.03",
+    "m__colsample_bytree": "0.7"
+  },
+  "cv_qwk_mean": 0.658240637881576
+}

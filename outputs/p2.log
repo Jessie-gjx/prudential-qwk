@@ -1,0 +1,28 @@
+
+=== [1/2] XGBoost分类 ===
+
+[XGBoost分类] 搜索：6 组 × 5 折，打分=neg_expected_MAE
+    搜索完成 1535s  best CV MAE=1.3394  {'m__subsample': 0.7, 'm__n_estimators': 300, 'm__min_child_weight': 10, 'm__max_depth': 4, 'm__learning_rate': 0.1, 'm__colsample_bytree': 0.7}
+    嵌套 5 折 QWK ...
+      折1: n_train=40378 QWK=0.6548
+      折2: n_train=40378 QWK=0.6507
+      折3: n_train=40378 QWK=0.6457
+      折4: n_train=40379 QWK=0.6571
+      折5: n_train=40379 QWK=0.6651
+    CV QWK=0.6547±0.0065 | 切点=[2.69, 3.73, 4.45, 5.07, 5.66, 6.27, 6.8]
+
+=== [2/2] XGBoost回归 ===
+
+[XGBoost回归] 搜索：6 组 × 5 折，打分=neg_mean_absolute_error
+    搜索完成 190s  best CV MAE=1.3421  {'m__subsample': 0.7, 'm__n_estimators': 300, 'm__min_child_weight': 10, 'm__max_depth': 8, 'm__learning_rate': 0.03, 'm__colsample_bytree': 0.7}
+    嵌套 5 折 QWK ...
+      折1: n_train=40378 QWK=0.6605
+      折2: n_train=40378 QWK=0.6546
+      折3: n_train=40378 QWK=0.6496
+      折4: n_train=40379 QWK=0.6587
+      折5: n_train=40379 QWK=0.6679
+    CV QWK=0.6582±0.0061 | 切点=[2.73, 3.62, 4.32, 5.02, 5.6, 6.25, 6.87]
+
+    model  cv_qwk_mean  cv_qwk_std
+XGBoost回归     0.658241    0.006130
+XGBoost分类     0.654660    0.006519

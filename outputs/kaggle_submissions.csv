@@ -1,0 +1,2 @@
+﻿competition,url,closed,submitted_at,model,cv_qwk,full_oof_qwk,local_test_qwk,public_lb,private_lb,status,note
+Prudential Life Insurance Assessment,https://www.kaggle.com/c/prudential-life-insurance-assessment,2016-02-29（竞赛已关闭，无 late submission 通道）,未提交 —— 无可用通道,XGBoost回归,0.6582,0.6583,0.6525,N/A,N/A,退化：格式合规 + 全量重训一致性,"竞赛关闭，无法取得真实榜分。按验收方案 S1-2f 的退化条款处理：以 submission.csv 格式核验（19,765 行、Id 同序、取值 1-8）与全量 59,381 重训的 OOF QWK 0.6583 作为替代证据。"

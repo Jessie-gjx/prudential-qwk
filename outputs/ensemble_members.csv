@@ -1,0 +1,29 @@
+﻿集成,融合方式,成员,成员族,集成覆盖族数,覆盖的族,是否在CV排行榜单列
+软投票·3族(LR+RF+LGB),概率均匀平均,逻辑回归,线性,3,树·Bagging/树·Boosting/线性,是
+软投票·3族(LR+RF+LGB),概率均匀平均,随机森林分类,树·Bagging,3,树·Bagging/树·Boosting/线性,是
+软投票·3族(LR+RF+LGB),概率均匀平均,LightGBM分类,树·Boosting,3,树·Bagging/树·Boosting/线性,是
+软投票·全分类器,概率均匀平均,逻辑回归,线性,3,树·Bagging/树·Boosting/线性,是
+软投票·全分类器,概率均匀平均,随机森林分类,树·Bagging,3,树·Bagging/树·Boosting/线性,是
+软投票·全分类器,概率均匀平均,GBDT分类,树·Boosting,3,树·Bagging/树·Boosting/线性,是
+软投票·全分类器,概率均匀平均,XGBoost分类,树·Boosting,3,树·Bagging/树·Boosting/线性,是
+软投票·全分类器,概率均匀平均,LightGBM分类,树·Boosting,3,树·Bagging/树·Boosting/线性,是
+软投票·GBDT同族,概率均匀平均,随机森林分类,树·Bagging,2,树·Bagging/树·Boosting,是
+软投票·GBDT同族,概率均匀平均,GBDT分类,树·Boosting,2,树·Bagging/树·Boosting,是
+软投票·GBDT同族,概率均匀平均,XGBoost分类,树·Boosting,2,树·Bagging/树·Boosting,是
+软投票·GBDT同族,概率均匀平均,LightGBM分类,树·Boosting,2,树·Bagging/树·Boosting,是
+Stacking·5分类器,Stacking(OOF 概率 → LR 元学习器),逻辑回归,线性,3,树·Bagging/树·Boosting/线性,是
+Stacking·5分类器,Stacking(OOF 概率 → LR 元学习器),随机森林分类,树·Bagging,3,树·Bagging/树·Boosting/线性,是
+Stacking·5分类器,Stacking(OOF 概率 → LR 元学习器),GBDT分类,树·Boosting,3,树·Bagging/树·Boosting/线性,是
+Stacking·5分类器,Stacking(OOF 概率 → LR 元学习器),XGBoost分类,树·Boosting,3,树·Bagging/树·Boosting/线性,是
+Stacking·5分类器,Stacking(OOF 概率 → LR 元学习器),LightGBM分类,树·Boosting,3,树·Bagging/树·Boosting/线性,是
+Stacking·树模型,Stacking(OOF 概率 → LR 元学习器),随机森林分类,树·Bagging,2,树·Bagging/树·Boosting,是
+Stacking·树模型,Stacking(OOF 概率 → LR 元学习器),GBDT分类,树·Boosting,2,树·Bagging/树·Boosting,是
+Stacking·树模型,Stacking(OOF 概率 → LR 元学习器),XGBoost分类,树·Boosting,2,树·Bagging/树·Boosting,是
+Stacking·树模型,Stacking(OOF 概率 → LR 元学习器),LightGBM分类,树·Boosting,2,树·Bagging/树·Boosting,是
+分数融合·全回归基模型·5个,回归分数平均,Ridge回归,线性,3,树·Bagging/树·Boosting/线性,是
+分数融合·全回归基模型·5个,回归分数平均,随机森林回归,树·Bagging,3,树·Bagging/树·Boosting/线性,是
+分数融合·全回归基模型·5个,回归分数平均,GBDT回归,树·Boosting,3,树·Bagging/树·Boosting/线性,是
+分数融合·全回归基模型·5个,回归分数平均,XGBoost回归,树·Boosting,3,树·Bagging/树·Boosting/线性,是
+分数融合·全回归基模型·5个,回归分数平均,LightGBM回归,树·Boosting,3,树·Bagging/树·Boosting/线性,是
+分数融合·XGB+LGB·2个,回归分数平均,XGBoost回归,树·Boosting,1,树·Boosting,是
+分数融合·XGB+LGB·2个,回归分数平均,LightGBM回归,树·Boosting,1,树·Boosting,是

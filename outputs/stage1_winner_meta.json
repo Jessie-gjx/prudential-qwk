@@ -1,0 +1,13 @@
+{
+  "champion_features": [
+    "Product_Info_1",
+    "Product_Info_2",
+    "Product_Info_3",
+    "Product_Info_4",
+    "Product_Info_5",
+    "..."
+  ],
+  "n_features": 128,
+  "train": 59381,
+  "kaggle_rows": 19765
+}

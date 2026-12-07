@@ -1,0 +1,6 @@
+
+=== [1/2] LightGBM分类 ===
+
+[LightGBM分类] 搜索：8 组 × 5 折，打分=neg_expected_MAE
+C:\Users\15319\.workbuddy\binaries\python\envs\default\Lib\site-packages\joblib\externals\loky\backend\resource_tracker.py:444: UserWarning: resource_tracker: There appear to be 2 leaked file objects to clean up at shutdown: {'C:\\Users\\15319\\AppData\\Local\\Temp\\joblib_memmapping_folder_51416_141f2ceaa833428bb68322fb069fbf5c_971f66fb69be4da69a04824d43fd0c80\\51416-1575608310752-b20e4b7c5a4d465da719a4eea307da25.pkl': 2, 'C:\\Users\\15319\\AppData\\Local\\Temp\\joblib_memmapping_folder_51416_141f2ceaa833428bb68322fb069fbf5c_971f66fb69be4da69a04824d43fd0c80\\51416-1575608310752-a971ed81abd147ccb870dd17c4796693.pkl': 2}
+  warnings.warn(
