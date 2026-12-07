@@ -47,6 +47,15 @@ def load_models() -> pd.DataFrame:
     df["_o"] = df["family"].map(order)
     df = df.sort_values(["_o", "cv_qwk_mean"], ascending=[True, False],
                         na_position="last").drop(columns="_o")
+    # 合入测试集分数（evaluate_test.py --all 产出）。没有就先留空，
+    # 主表照样能出；有则按模型名对着填，不改任何选择结论。
+    test_csv = OUT / "stage1_test.csv"
+    if test_csv.exists():
+        t = pd.read_csv(test_csv, encoding="utf-8-sig")
+        keep = ["model", "test_qwk", "test_qwk_naive", "test_mae", "gap_cv_minus_test"]
+        t = t[[c for c in keep if c in t.columns]].drop_duplicates("model")
+        df = df.merge(t, on="model", how="left")
+        df = df.rename(columns={"gap_cv_minus_test": "cv_minus_test"})
     df.to_csv(OUT / "stage1_models.csv", index=False, encoding="utf-8-sig")
     return df.reset_index(drop=True)
 

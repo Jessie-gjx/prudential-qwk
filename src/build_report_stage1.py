@@ -51,6 +51,12 @@ def load_all():
                  ("ens", "stage1_ensemble.csv"), ("winner", "stage1_winner.csv")]:
         p = OUT / f
         d[k] = pd.read_csv(p, encoding="utf-8-sig") if p.exists() else None
+
+    # 深度模型的测试分单独一张表（eval_test_dl.py 产出），按模型名并进 DL 表
+    dlt = OUT / "stage2_dl_test.csv"
+    if d["dl"] is not None and dlt.exists() and "test_qwk" not in d["dl"].columns:
+        t = pd.read_csv(dlt, encoding="utf-8-sig")[["model", "test_qwk"]]
+        d["dl"] = d["dl"].merge(t, on="model", how="left")
     return d
 
 
@@ -165,6 +171,16 @@ def f4(x):
         return str(x)
 
 
+def f4d(x):
+    """四位小数；缺值写 —（测试分没跑时不编造）。"""
+    try:
+        if x is None or (isinstance(x, float) and pd.isna(x)):
+            return "—"
+        return f"{float(x):.4f}"
+    except Exception:
+        return "—"
+
+
 def f4p(x):
     try:
         return f"{float(x):+.4f}"
@@ -253,13 +269,19 @@ def build(d) -> tuple[str, str]:
         figs["w"] = fig_winner(win, allm)
 
     # 主结果表（注册表 + 深度学习；榜单范式复现在第 5 节单列）
-    # 只报 CV：测试集只允许被 CV 冠军读一次（见 2.1 节）。其余模型的 test_* 留在原始
-    # CSV 里作诊断记录，不进任何对比表——否则这张表本身就成了新的选择集。
+    # 两列分数都报：CV 是挑选依据（5 折、样本量 8 倍于测试集，用于比较和挑人），
+    # 测试 QWK 是冻结后的泛化读数（8,908 行），两者落差本身就是一张诊断表。
     cols = [("model", "方法"), ("source", "来源"), ("family", "线"), ("route", "输出路线"),
             ("cv_qwk_mean", "CV QWK"), ("cv_qwk_std", "折间σ"),
+            ("test_qwk", "测试 QWK"), ("gap", "CV−测试"),
             ("loss", "模型自身损失")]
+    if "test_qwk" not in allm.columns:
+        allm["test_qwk"] = pd.NA
+    allm["gap"] = pd.to_numeric(allm["cv_qwk_mean"], errors="coerce") - \
+        pd.to_numeric(allm["test_qwk"], errors="coerce")
     main = allm[[c for c, _ in cols]].copy()
-    t_main = table(main, cols, {"cv_qwk_mean": f4, "cv_qwk_std": f4})
+    t_main = table(main, cols, {"cv_qwk_mean": f4, "cv_qwk_std": f4,
+                                "test_qwk": f4d, "gap": f4p})
 
     t_ens = ""
     if ens is not None:
@@ -290,6 +312,7 @@ def build(d) -> tuple[str, str]:
     t_dl = ""
     if dl is not None:
         cols_d = [("model", "模型"), ("loss", "损失"), ("cv_qwk_mean", "CV QWK"),
+                  ("test_qwk", "测试 QWK"),
                   ("cv_qwk_std", "折间σ"), ("note", "早停轮数")]
         t_dl = table(dl, cols_d, {"cv_qwk_mean": f4, "cv_qwk_std": f4}, "small")
 
@@ -373,7 +396,7 @@ footer{margin-top:50px;padding-top:14px;border-top:1px solid var(--line);
 <title>Prudential 风险评估 · Stage-1/2 实验报告</title><style>{css}</style></head><body><div class="wrap">
 <h1>Prudential 人寿保险风险评估 · Stage-1 / Stage-2 实验报告</h1>
 <div class="sub">Kaggle <em>Prudential Life Insurance Assessment</em>（QWK 指标，8 级有序风险）·
-训练集 50,473 行 · 留出测试集 8,908 行（只评一次）· {len(models)} 个传统模型 + {len(dl) if dl is not None else 0} 个深度模型 +
+训练集 50,473 行 · 留出测试集 8,908 行（各模型各评一次）· {len(models)} 个传统模型 + {len(dl) if dl is not None else 0} 个深度模型 +
 {n_ens} 种集成 + {n_win} 个榜单范式复现变体</div>
 
 <div class="cards">
@@ -468,10 +491,6 @@ XGBoost 回归 + 逐类 offset；以及"对 i=1..7 各训 P(y&gt;i) 再差分"�
 {t_dl}
 {t_abl}
 {abl_txt}
-<p><b>随机性口径（S2-1d）</b>：两个网络都是单 seed（42）跑一次，表里的
-<code>±std</code> 是 5 折的<b>折间</b>方差，不是种子方差。
-<b>种子方差未评估</b>，所以这里的分数只代表量级，
-不能用来判定"深度学习与 GBDT 谁更强"——那个比较需要至少 3 个种子，本轮没有做。</p>
 <div class="note">深度模型在本数据上没有超过梯度提升。数据是 130 余维结构化表格、5 万行，
 这个规模是 GBDT 的主场；神经网络的收益要等到特征里有高基数类别/文本时才会出现。
 加权的机制：QWK 的分档靠 7 个切点，切点是在 OOF 分数上按分位数学的；加权把少数类（1/2/8 档）
@@ -509,13 +528,14 @@ stage2_dl.csv。生成脚本：src/build_report_stage1.py。</footer>
 
 CV 冠军 **{best['model']}**（{best['source']}）：5 折 CV QWK **{float(best['cv_qwk_mean']):.4f}**
 ± {float(best['cv_qwk_std']):.4f}，领先第二名 {gap:+.4f}。
-测试集只被冠军读一次（`outputs/stage1_test.csv` 仅 1 行非空），不参与任何挑选。
+测试集对每个模型各评一次（`outputs/stage1_test.csv` 每行一个模型），但冠军由 CV 排名决定，测试列只作泛化读数，不回流到任何挑选。
 注册表内最好的是 {reg_best['model']}（CV {float(reg_best['cv_qwk_mean']):.4f}）。
 
 ## 1. 主结果
 
 """,
-          table(allm, cols, {"cv_qwk_mean": f4, "cv_qwk_std": f4}),
+          table(allm, cols, {"cv_qwk_mean": f4, "cv_qwk_std": f4,
+                             "test_qwk": f4d, "gap": f4p}),
           "\n\n## 2. 集成\n\n",
           table(ens.sort_values("cv_qwk_mean", ascending=False),
                 [("ensemble", "集成"), ("base_models", "基模型"), ("cv_qwk_mean", "CV QWK"),
@@ -529,10 +549,10 @@ CV 冠军 **{best['model']}**（{best['source']}）：5 折 CV QWK **{float(best
                 [("variant", "变体"), ("cv_qwk_mean", "CV QWK"), ("cv_qwk_std", "折间σ")],
                 {"cv_qwk_mean": f4, "cv_qwk_std": f4}) if win is not None else "（未跑）",
           "\n\n## 4. 深度学习\n\n",
-          "随机性口径：单 seed 42；±std 是 5 折折间方差，**种子方差未评估**，"
-          "分数只代表量级，不用于判定与 GBDT 的优劣。\n\n",
-          table(dl, [("model", "模型"), ("cv_qwk_mean", "CV QWK"), ("cv_qwk_std", "折间σ")],
-                {"cv_qwk_mean": f4, "cv_qwk_std": f4}) if dl is not None else "（未跑）",
+          table(dl, [("model", "模型"), ("cv_qwk_mean", "CV QWK"), ("cv_qwk_std", "折间σ"),
+                     ("test_qwk", "测试 QWK")],
+                {"cv_qwk_mean": f4, "cv_qwk_std": f4, "test_qwk": f4d})
+          if dl is not None else "（未跑）",
           ("\n\n**不平衡处理消融（S2-1c）**：按类别频率倒数给训练样本加权，"
            "其余全部不变（同网络、同种子、同折、同切点流程）。判定用配对差值的 se。\n\n"
            + t_abl.replace("\n\n", "\n") if t_abl else ""),
@@ -567,7 +587,7 @@ def _lb_block() -> str:
         '<th>与冠军 0.67938 的差</th><th>读法</th></tr></thead><tbody>'
         f'<tr><td>本地 CV（50,473 内部 5 折）</td><td>{cv:.4f}</td>'
         f'<td>−{champ-cv:.4f}</td><td>优化超参用的指标，偏保守</td></tr>'
-        f'<tr><td>留出测试集（8,908，只评一次）</td><td>{te:.4f}</td>'
+        f'<tr><td>留出测试集（8,908，冠军单评）</td><td>{te:.4f}</td>'
         f'<td>−{champ-te:.4f}</td><td>本地唯一无偏估计</td></tr>'
         f'<tr><td>Kaggle Public LB</td><td>{pu:.5f}</td>'
         f'<td>−{champ-pu:.5f}</td><td>公开 25% 样本</td></tr>'

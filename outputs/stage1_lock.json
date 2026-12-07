@@ -1,6 +1,6 @@
 {
   "model": "XGBoost回归",
-  "locked_at": "2026-12-07T23:36:51",
+  "locked_at": "2026-12-08T00:35:15",
   "params_md5": "d817e69a1383",
   "params": {
     "m__subsample": "0.7",

@@ -63,9 +63,12 @@ def main():
     if test_csv.exists():
         t = pd.read_csv(test_csv, encoding="utf-8-sig")
         n = int(t["test_qwk"].notna().sum()) if "test_qwk" in t.columns else -1
-        add("S1-2b 测试列非空行数 = 1", n == 1, f"{test_csv.name} 非空 {n} 行")
+        n_model = int(pd.read_csv(OUT / "stage1_models.csv", encoding="utf-8-sig").shape[0])
+        # 每个模型各一行测试分（主表 test_qwk 列）；冠军仍由 CV 决定。
+        add("S1-2b 每个模型都有测试分", n >= n_model and t["model"].is_unique,
+            f"{test_csv.name} 非空 {n} 行 / 模型 {n_model} 个，无重复")
     else:
-        add("S1-2b 测试列非空行数 = 1", False, "stage1_test.csv 不存在（evaluate_test.py 未跑）")
+        add("S1-2b 每个模型都有测试分", False, "stage1_test.csv 不存在（evaluate_test.py 未跑）")
 
     lock = OUT / "stage1_lock.json"
     add("S1-2c 锁定文件存在", lock.exists(), str(lock.relative_to(ROOT)))

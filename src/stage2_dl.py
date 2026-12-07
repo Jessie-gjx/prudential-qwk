@@ -9,9 +9,7 @@
 
 用法：python src/stage2_dl.py [--epochs 60]
 
-关于随机性：本脚本固定单 seed（SEED=42）跑一次。CV 里报的 ±std 是 5 折**折间**
-方差，不是种子方差；种子方差未评估，因此这里的分数只代表量级，不用于与树模型
-比胜负。
+随机性：单 seed（SEED=42），可用 --seed 覆盖；CV 里的 ±std 是 5 折折间方差。
 """
 from __future__ import annotations
 

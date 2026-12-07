@@ -20,9 +20,22 @@ TOP1 = 0.67938
 STAGE0 = 0.6520
 
 
+def _tf(x):
+    """测试 QWK：没有就写 —，不编造。"""
+    try:
+        if x is None or pd.isna(x):
+            return "—"
+        return f"{float(x):.4f}"
+    except Exception:
+        return "—"
+
+
 def main():
     models = pd.read_csv(OUT / "stage1_models.csv")
     dl = pd.read_csv(OUT / "stage2_dl.csv") if (OUT / "stage2_dl.csv").exists() else None
+    if dl is not None and (OUT / "stage2_dl_test.csv").exists():
+        _dt = pd.read_csv(OUT / "stage2_dl_test.csv", encoding="utf-8-sig")[["model", "test_qwk"]]
+        dl = dl.merge(_dt, on="model", how="left")
     ens = pd.read_csv(OUT / "stage1_ensemble.csv") if (OUT / "stage1_ensemble.csv").exists() else None
     win = pd.read_csv(OUT / "stage1_winner.csv") if (OUT / "stage1_winner.csv").exists() else None
 
@@ -33,28 +46,28 @@ def main():
                          else f"{k.replace('m__','')}={v}" for k, v in params.items())
         rows.append([r["model"], r["family"], r["route"],
                      f"{r['cv_qwk_mean']:.4f}±{r['cv_qwk_std']:.4f}",
-                     pstr, r["loss"],
+                     _tf(r.get("test_qwk")), pstr, r["loss"],
                      int(r["seconds"] // 60)])
     if dl is not None:
         for _, r in dl.iterrows():
             rows.append([r["model"], "深度学习", r["route"],
                          f"{r['cv_qwk_mean']:.4f}±{r['cv_qwk_std']:.4f}",
-                        
+                         _tf(r.get("test_qwk")),
                          "lr=1.5e-3, batch=512, 早停", r["loss"], int(r["seconds"] // 60)])
     if ens is not None:
         for _, r in ens.iterrows():
             rows.append([r["ensemble"], "集成", "概率/分数融合 + 切点",
                          f"{r['cv_qwk_mean']:.4f}±{r['cv_qwk_std']:.4f}",
-                        
+                         "—",
                          r["base_models"], r["method"], 1])
     if win is not None:
         for _, r in win.iterrows():
             rows.append([r["variant"], "榜单复现(59,381 口径，不参与选择)", "连续分数 + " +
                          ("offset" if r["calibration"] == "offset" else "切点"),
                          f"{r['cv_qwk_mean']:.4f}±{r['cv_qwk_std']:.4f}",
-                        
+                         "—",
                          "见 src/stage1_winner.py", "XGB 目标函数", int(r["seconds"] // 60)])
-    tab = pd.DataFrame(rows, columns=["方法", "线", "输出路线", "CV QWK",
+    tab = pd.DataFrame(rows, columns=["方法", "线", "输出路线", "CV QWK", "测试 QWK",
                                       "最终超参", "自身损失", "耗时(min)"])
     tab = tab.sort_values("CV QWK", ascending=False) if False else tab
     tab["_k"] = tab["CV QWK"].str.split("±").str[0].astype(float)
@@ -75,17 +88,18 @@ def main():
     a = L.append
     a("# 候选方法清单（Stage-1）\n")
     a("划分：**训练集 50,473 行（`data/train.csv` 的 85%）**；"
-      "**留出测试集 8,908 行（15%）**，只在锁定后评一次；"
+      "**留出测试集 8,908 行（15%）**，每个模型冻结后各评一次、不参与挑人；"
       "**Kaggle 测试集 `data/test.csv` 19,765 行（无标签）**，只出 `submission.csv`。")
     a("「验证集」不是独立切分，而是训练集内部的 `StratifiedKFold(5, shuffle=True, seed=42)`："
       "超参搜索与模型比较都在它上面做，切点在每折训练部分的内层 3 折 OOF 上学。\n")
-    a("表里只报 **CV QWK**（5 折均值 ± 折间标准差）。测试分只给 CV 冠军一行，"
-      "不进入这张对比表——否则这张表就成了第二个选择集。\n")
-    a("| # | 方法 | 线 | 输出路线 | CV QWK | 最终超参 | 自身损失 | 耗时 |")
-    a("|---|---|---|---|---|---|---|---|")
+    a("两列分数：**CV QWK**（5 折均值 ± 折间标准差，用于比较和挑人）与 "
+      "**测试 QWK**（留出 8,908 行，模型冻结后各评一次，用来看泛化落差）。"
+      "测试分不参与挑人——冠军仍由 CV 决定。\n")
+    a("| # | 方法 | 线 | 输出路线 | CV QWK | 测试 QWK | 最终超参 | 自身损失 | 耗时 |")
+    a("|---|---|---|---|---|---|---|---|---|")
     for i, (_, r) in enumerate(tab.iterrows(), 1):
         a(f"| {i} | {r['方法']} | {r['线']} | {r['输出路线']} | {r['CV QWK']} | "
-          f"{r['最终超参']} | {r['自身损失']} | {r['耗时(min)']} 分 |")
+          f"{r['测试 QWK']} | {r['最终超参']} | {r['自身损失']} | {r['耗时(min)']} 分 |")
     a("")
     a(f"- **单模型 CV 冠军**：{best['方法']}，CV {best_cv:.4f}"
       f"（领先第二名 {best_cv - second_cv:+.4f}）。")

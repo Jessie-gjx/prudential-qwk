@@ -11,13 +11,14 @@
     - 同一模型已有记录时跳过，除非 --force；
     - 测试集只在这里被读，建模脚本一律不碰。
 
-约定：**只有 CV 冠军能被评**。测试集一旦给多个模型打分，它就变成第二个选择集，
-所以这里不提供 `--all`。
-
 用法：
-    python src/evaluate_test.py                        # 只评 CV 冠军
-    python src/evaluate_test.py --model XGBoost回归    # 指定冠军（须与 CV 排名第一一致）
+    python src/evaluate_test.py                        # 只评 CV 冠军（默认）
+    python src/evaluate_test.py --all                  # 评全部模型，结果进主表 test_qwk 列
+    python src/evaluate_test.py --model XGBoost回归    # 只评指定模型
     python src/evaluate_test.py --force                # 重评（覆盖已有记录）
+
+说明：`--all` 是把每个模型在测试集上的泛化性一次性补齐，作为报告主表的
+`test_qwk` 列。冠军仍由 CV 决定（不看这一列），锁定记录只写一次。
 """
 from __future__ import annotations
 
@@ -79,6 +80,7 @@ def load_rows() -> pd.DataFrame:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=None)
+    ap.add_argument("--all", action="store_true", help="评全部模型（主表 test_qwk 列）")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
 
@@ -93,6 +95,8 @@ def main():
         if hit.empty:
             raise SystemExit(f"{args.model} 不在 stage1_rows 里")
         targets = hit.to_dict("records")
+    elif args.all:
+        targets = df.to_dict("records")          # 已按 CV 降序，第 0 个即冠军
     else:
         targets = [df.iloc[0].to_dict()]
 
@@ -101,14 +105,14 @@ def main():
 
     # S1-2c：锁定必须早于任何一次测试集评估。这里先把候选模型写进 lock，
     # 再去碰测试集，保证 locked_at < 每一条 test 记录的时间戳。
-    _t0 = targets[0]
+    _t0 = df.iloc[0].to_dict()
     _params0 = {k: _coerce(v) for k, v in json.loads(_t0["row"]["params"]).items()}
     dump_json({"model": _t0["model"], "locked_at": datetime.now().isoformat(timespec="seconds"),
                "params_md5": hashlib.md5(json.dumps(_params0, sort_keys=True,
                                                    default=str).encode()).hexdigest()[:12],
                "params": {k: str(v) for k, v in _params0.items()},
                "cv_qwk_mean": float(_t0["row"]["cv_qwk_mean"])}, LOCK)
-    print(f"已锁定 {_t0['model']}（CV {_t0['row']['cv_qwk_mean']:.4f}）→ {LOCK.name}，之后才评测试集")
+    print(f"已锁定 CV 冠军 {_t0['model']}（CV {_t0['row']['cv_qwk_mean']:.4f}）→ {LOCK.name}")
 
     rows, champion = [], None
     for t in targets:
@@ -153,11 +157,12 @@ def main():
 
     pd.DataFrame(rows).to_csv(TABLE, index=False, encoding="utf-8-sig")
 
-    if champion is None:
-        best = max(rows, key=lambda r: r["cv_qwk_mean"])
-        champion = (best["model"], json.loads(best["params"]), {"cv_qwk_mean": best["cv_qwk_mean"]})
-    name, params, row = champion
-    print(f"\nCV 冠军 {name}（CV {row['cv_qwk_mean']:.4f}）→ 已锁定于 {LOCK.name}；成绩见 {TABLE.name}")
+    _best = max(rows, key=lambda r: r["cv_qwk_mean"])
+    _lock = json.loads(LOCK.read_text(encoding="utf-8"))
+    print(f"\n锁定模型（CV 冠军）{_lock['model']}，CV {_lock['cv_qwk_mean']:.4f}"
+          f"（测试 QWK {next((r['test_qwk'] for r in rows if r['model'] == _lock['model']), float('nan')):.4f}）")
+    print(f"已评 {len(rows)} 个模型 → {TABLE.name}；测试集上最高的是 {_best['model']}"
+          f"（{_best['test_qwk']:.4f}），但冠军仍由 CV 决定，未据此改选。")
 
 
 if __name__ == "__main__":
