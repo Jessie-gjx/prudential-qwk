@@ -1,4 +1,0 @@
-
-[随机森林回归] 参数 {'m__min_samples_leaf': 1, 'm__max_features': 0.25, 'm__max_depth': 28}；嵌套 5 折 ...
-      折1: n_train=40378 QWK=0.6440
-      折2: n_train=40378 QWK=0.6373

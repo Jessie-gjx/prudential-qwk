@@ -22,3 +22,7 @@ Thumbs.db
 outputs/_junk/
 outputs/_probe*.txt
 outputs/*.log
+
+# 断点续跑中间产物与冗余备份
+outputs/stage1_rows_bak/
+outputs/stage1_models_part.csv
