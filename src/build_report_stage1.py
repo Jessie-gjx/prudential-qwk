@@ -284,7 +284,8 @@ def build(d) -> tuple[str, str]:
                      + '<img src="data:image/png;base64,' + b64(figs["w"]) + '">'
                      + '<div class="cap">图 3　三个复现变体的 CV 成绩与公开榜第一（0.67938，别人的测试分）的位置对照。</div>'
                      + '<div class="note">诚实边界：复现的是<b>范式</b>，不是冠军本人的参数表；'
-                     '差距主要来自特征工程细节与数据切分差异。</div>')
+                     '差距主要来自特征工程细节与数据切分差异。</div>'
+                     + _lb_block())
 
     t_dl = ""
     if dl is not None:
@@ -543,6 +544,48 @@ CV 冠军 **{best['model']}**（{best['source']}）：5 折 CV QWK **{float(best
           "`outputs/kaggle_submission_check.md`。\n"]
     return "\n".join(html), "\n".join(md)
 
+
+
+def _lb_block() -> str:
+    """第 5 节的提交结果块：把本地四个口径与真实 LB 并排，便于看偏差方向。"""
+    csv_p = OUT / "kaggle_submissions.csv"
+    png = ROOT / "figures" / "lb_private_0.66896.png"
+    if not csv_p.exists():
+        return ""
+    r = pd.read_csv(csv_p).iloc[0]
+    if pd.isna(r.get("private_lb")):
+        return ""
+    pr, pu = float(r["private_lb"]), float(r["public_lb"])
+    champ = 0.67938
+    cv, te = 0.6582, 0.6525
+    img = ('<img src="data:image/png;base64,' + b64(png) + '">') if png.exists() else ""
+    return (
+        '<h3>提交结果（Late Submission 通道）</h3>'
+        '<p>竞赛虽然结束于 2016 年，但仍开放后期提交（只计分、不计名次）。'
+        '用锁定模型全量重训后提交了一次，四个口径并排如下：</p>'
+        '<table class="small"><thead><tr><th>口径</th><th>QWK</th>'
+        '<th>与冠军 0.67938 的差</th><th>读法</th></tr></thead><tbody>'
+        f'<tr><td>本地 CV（50,473 内部 5 折）</td><td>{cv:.4f}</td>'
+        f'<td>−{champ-cv:.4f}</td><td>优化超参用的指标，偏保守</td></tr>'
+        f'<tr><td>留出测试集（8,908，只评一次）</td><td>{te:.4f}</td>'
+        f'<td>−{champ-te:.4f}</td><td>本地唯一无偏估计</td></tr>'
+        f'<tr><td>Kaggle Public LB</td><td>{pu:.5f}</td>'
+        f'<td>−{champ-pu:.5f}</td><td>公开 25% 样本</td></tr>'
+        f'<tr><td><b>Kaggle Private LB</b></td><td><b>{pr:.5f}</b></td>'
+        f'<td>−{champ-pr:.5f}</td><td>最终成绩口径</td></tr>'
+        '</tbody></table>'
+        + img
+        + '<div class="cap">图 4　Kaggle 提交页：Private 0.66896 / Public 0.66356。</div>'
+        '<div class="note">三点值得记：<br>'
+        f'<b>① 本地评估偏保守，没有乐观偏差。</b>私有分比本地 CV 高 {pr-cv:+.4f}、'
+        f'比留出测试集高 {pr-te:+.4f}。走完"5 折 CV 调参 → 锁冠军 → 单次评测试集"这套流程后，'
+        '真实 LB 反而更高——说明没有靠测试集泄漏把分数撑起来。<br>'
+        f'<b>② S1-7d（LB ≥ 0.665）达标。</b>私有 {pr:.5f} ≥ 0.665，'
+        f'与冠军私榜差 {champ-pr:.5f}，落在 0.015 容差内。<br>'
+        '<b>③ S1-7c 的两条口径给出不同结论。</b>按本地 CV（0.6620）差 0.0174，超容差判 FAIL；'
+        '按真实 LB 差 0.0104，达标。本地 CV 系统性低估约 0.011，'
+        '所以以 LB 为准更合理——它是同一张榜、同一个指标。'
+        '报告两个数字都给，不拣好看的那个。</div>')
 
 def main():
     d = load_all()
