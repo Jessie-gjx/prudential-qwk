@@ -1,4 +1,8 @@
-"""从产物 CSV 重新生成 README.md（Stage-1 口径，数字不手写）。"""
+"""从产物 CSV 生成 README_auto.md（Stage-1 口径，数字不手写）。
+
+注意：面向合作者的 README.md 是手写的（含目录结构、PPT 素材指引），
+本脚本只写 README_auto.md，不再覆盖它。
+"""
 from __future__ import annotations
 
 import sys
@@ -165,8 +169,8 @@ def main():
       "`S1_JOBS=8 python src/stage1_models.py --only 随机森林分类 随机森林回归 LightGBM分类`，"
       "跑完后依次重跑 `stage1_ensemble.py` → `stage1_audit.py` → `build_report_stage1.py`，"
       "所有文档与图会自动包含新行。\n")
-    (ROOT / "README.md").write_text("\n".join(L), encoding="utf-8")
-    print(f"README.md 已生成；CV 冠军 {best['model']} {best['cv_qwk_mean']:.4f}")
+    (ROOT / "README_auto.md").write_text("\n".join(L), encoding="utf-8")
+    print(f"README_auto.md 已生成；CV 冠军 {best['model']} {best['cv_qwk_mean']:.4f}")
 
 
 if __name__ == "__main__":

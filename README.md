@@ -1,129 +1,250 @@
-# Prudential 人寿保险风险评估 · Stage-1 / Stage-2 复现实验
+# Prudential 保险风险分级 — 8 分类有序回归（Kaggle QWK）
 
-Kaggle [Prudential Life Insurance Assessment](https://www.kaggle.com/competitions/prudential-life-insurance-assessment/overview)（QWK 指标，8 级有序风险）。
+课程大作业：把投保人的风险等级（`Response` 1–8）预测成 8 个有序类别，用 **QWK**（Quadratic Weighted Kappa）评分。
 
-本仓库做三件事：**10 个传统模型在同一协议下横向对比**（含新增的 GBDT）、**7 种集成组合（成员高度同质）并逐个检验**、**榜单第一范式的复现**；Stage-2 再加 **2 个深度学习模型**（MLP 回归 / CORAL 有序回归）。
+**一句话结论**：同一份数据协议下横向对比 **10 个传统模型 + 2 个深度模型 + 7 种集成**，
+单模型冠军 **XGBoost回归 CV 0.6582**，留出测试集 **0.6525**，
+Kaggle 实测 **Private 0.66896 / Public 0.66356**，与榜首 0.67938 差 **0.0104**。
 
-- **不平衡处理消融（S2-1c）**：按类别频率倒数加权，两个网络都**显著变差**（MLP回归 -0.0370, 深度有序回归CORAL -0.0198，配对差值超 2 倍 se、5 折全同号）。原因是损失加权改变了分数分布、切点随之漂移，而 QWK 仍按原始类别频率评 —— 加权与后处理切点不匹配，不是调参问题。
-## 提交成绩
+> 竞赛页：https://www.kaggle.com/c/prudential-life-insurance-assessment
+> 竞赛 2016-02-29 结束，但**仍开放 Late Submission**（只计分、不计名次），本仓库提交过 1 次。
 
-锁定模型全量重训后已提交：**Private 0.66896 / Public 0.66356**（榜一私人 0.67938，差 0.01042，落在 0.015 容差内）。
+---
 
-本地 CV 0.6582、留出测试集 0.6525 都**低于**真实 LB 0.66896 —— 本地评估偏保守，反过来说明测试集没有被拿来调参。竞赛虽结束于 2016 年，但仍开放 Late Submission，只计分不计名次。提交页截图：`figures/lb_private_0.66896.png`。
+## 0. 如果只是拿去做 PPT，看这三处
 
-## 数据划分（训练集 / 内部 5 折 / 留出测试集）
+| 你要的东西 | 在哪 |
+|---|---|
+| **完整报告**（背景 / 方法 / 结果 / 结论，含图表） | **`report_stage1.html`** ← 浏览器直接打开，也能 Ctrl+P 打成 PDF |
+| 同一份报告的 Markdown 版（复制文字用） | `outputs/stage1_report.md` |
+| 可直接拖进 PPT 的图片 | `outputs/figures_s1/`（3 张结果图）+ `figures/`（Kaggle 提交截图） |
+| 所有数字的出处（不要手抄，按需引用） | `outputs/*.csv`（第 4 节逐项标注） |
 
-```
-data/train.csv 59,381 行（有 Response）
-  ├─ 训练集 85%  50,473 行  → 调参 + 模型比较 + 学切点（内部 5 折 CV）
-  └─ 测试集 15%   8,908 行  → 锁定后由 evaluate_test.py 评一次，不参与选择
+`outputs/figures_s1/` 三张图对应报告的三个核心论点：
 
-data/test.csv  19,765 行（无 Response）  → 只出 submission.csv
-```
-
-- **没有选择集**。旧方案切 70/15/15，中间那 15% 既挑模型又被反复取 max，约 0.005 的乐观偏差；现在模型比较只走训练集内部的 `StratifiedKFold(5, shuffle=True, seed=42)`。
-- **测试集只读一次**：8,908 行在模型锁定后才被 `src/evaluate_test.py` 碰一次，只回答「换一份没见过的数据还站不站得住」，不回流到任何挑选。
-- **嵌套 CV**：外层 5 折评 QWK，7 个切点在每折训练部分的内层 3 折 OOF 上学，不碰外层验证折。
-- **分类线的调参指标**从「argmax 硬标签的 MAE」改成「概率期望的 MAE」——与最终输出路线（期望 + 切点）对齐。
-- 因此报告里**不存在「测试集 QWK」这一列**。本地唯一能报的分数是 CV。
-
-## 主要结果
-
-| 方法 | 线 | CV QWK（挑人依据） | 来源 |
-|---|---|---|---|
-| 有序二分类堆叠(7×XGB) | 榜单范式 | 0.6620±0.0056 | 榜单复现 |
-| XGB泊松回归+切点 | 榜单范式 | 0.6604±0.0066 | 榜单复现 |
-| XGBoost回归 | 回归 | 0.6582±0.0061 | 模型矩阵 |
-| LightGBM回归 | 回归 | 0.6575±0.0065 | 模型矩阵 |
-| GBDT回归 | 回归 | 0.6558±0.0052 | 模型矩阵 |
-| XGB回归+offset | 榜单范式 | 0.6550±0.0064 | 榜单复现 |
-| XGBoost分类 | 分类 | 0.6547±0.0065 | 模型矩阵 |
-| GBDT分类 | 分类 | 0.6542±0.0063 | 模型矩阵 |
-| LightGBM分类 | 分类 | 0.6439±0.0075 | 模型矩阵 |
-| 随机森林回归 | 回归 | 0.6411±0.0058 | 模型矩阵 |
-| 随机森林分类 | 分类 | 0.6289±0.0060 | 模型矩阵 |
-| 深度有序回归CORAL | 深度学习 | 0.6249±0.0104 | 深度学习 |
-| MLP回归 | 深度学习 | 0.6227±0.0032 | 深度学习 |
-| Ridge回归 | 回归 | 0.6206±0.0078 | 模型矩阵 |
-| 逻辑回归 | 分类 | 0.6205±0.0083 | 模型矩阵 |
-
-- **CV 冠军**：XGBoost回归（模型矩阵），CV 0.6582±0.0061，第二名 LightGBM回归 0.6575（差 +0.0007；差值小于折间 σ，按统计判**并列**，不写成优势）。
-- 冠军被全量重训生成 `submission.csv`；Kaggle 分数以提交结果为准，本地不预设。公开榜第一是 0.67938（别人的 Kaggle 分，不同评测口径，只作参照）。
-- **口径说明**：`榜单范式` 行的 CV 在训练集全部 59,381 行上算，模型矩阵在 50,473 行上算，两者不可直接比高低，因此榜单范式不参与冠军判定；它只用于对照差距。
-- **同质性备案（重要）**：10 个基模型的 OOF 分数两两 Spearman 相关中位 **0.9503**，已越过 0.95 红线。按本项目自定的判定标准，这属于**伪异质**——成员在量同一件事。因此正文一律称"多模型融合"，不称"异质集成"，且集成收益必须逐个过配对 bootstrap，不许拿并列当提升。
-- 最好的集成 分数融合·全回归基模型·5个：CV 0.6603，相对最强单模型（LightGBM回归）Δ=+0.0023，95% 配对 bootstrap CI [+0.0007, +0.0039]，判定「显著优于」。折间 σ 是「换一折验证」的波动，和这个 CI 不是同一个量。
-
-## 目录
-
-```
-src/
-├── split.py                 ★ 划分与 CV 协议唯一入口（全量训练集 + 5 折 / 内层 3 折）
-├── common.py                特征工程、预处理、QWK、切点搜索
-├── stage1_models.py         ★ 10 个模型：搜索 + 嵌套 CV
-├── stage1_resume.py         补跑被中断的模型（参数已知，只补嵌套 CV）
-├── stage1_ensemble.py       软投票 / Stacking / 分数融合 + 同质性/泄漏/权重检验
-├── stage1_winner.py         ★ 榜单第一范式复现（XGB 回归+offset / 泊松 / 7×二分类堆叠）
-├── stage2_dl.py             ★ 深度学习：MLP 回归 / CORAL 有序回归（PyTorch）
-├── stage1_audit.py          超参与验证协议总账、集成检验报告
-├── predict_kaggle.py        全量重训 + submission.csv
-├── build_report_stage1.py   report_stage1.html（自包含）
-└── build_readme.py / build_candidates.py  文档由 CSV 自动生成
-
-outputs/
-├── stage1_models.csv           10 个模型总表（CV / 超参 / 切点）
-├── stage1_tuning/*.csv         每个模型的随机搜索结果（cv_results_）
-├── stage1_ensemble.csv         集成结果
-├── stage1_winner.csv           榜单范式复现
-├── stage2_dl.csv               深度学习
-├── stage1_protocol.md         ★ 每个方法的验证集 / 待学超参 / 选择指标 / 学到的超参
-├── stage1_ensemble_check.md    ★ 集成标记与方法检验（含泄漏对照）
-├── kaggle_submission_check.md  提交核对（分布 / 切点 / 行数）
-└── preds_s1/*.npy              OOF 与 Kaggle 预测缓存
-
-report_stage1.html            图文报告（单文件，可直接打开）
-submission.csv                Kaggle 提交文件（19,765 行）
-```
-
-## 环境
-
-```bash
-C:/Users/15319/.workbuddy/binaries/python/envs/default/Scripts/python.exe \
-  -m pip install numpy pandas scikit-learn lightgbm xgboost matplotlib scipy torch
-```
-
-依赖：numpy / pandas / scikit-learn / lightgbm / xgboost / scipy / matplotlib / torch(CPU)。
-
-## 复现
-
-```bash
-python src/stage1_models.py      # 10 个模型（耗时的可拆开并行跑）
-python src/stage1_resume.py      # 断点补跑（可选）
-python src/stage1_ensemble.py    # 7 种集成 + 检验
-python src/stage1_winner.py      # 榜单范式复现
-python src/stage2_dl.py          # MLP / CORAL
-python src/stage2_dl.py --imb weighted   # S2-1c 消融：样本加权
-python src/stage1_audit.py       # 生成总账与检验报告
-python src/build_report_stage1.py
-python src/build_candidates.py
-python src/build_readme.py
-python src/predict_kaggle.py    # submission.csv
-```
-
-## 与旧版（Stage-0）的差异
-
-| 项 | 旧 | 新 |
+| 文件 | 内容 | 适合放在哪一页 |
 |---|---|---|
-| 划分 | 训练/选择/测试 70/15/15 | 训练集 50,473 + 留出测试集 8,908；内部 5 折 CV 做比较 |
-| 模型比较 | 选择集取 max（有乐观偏差） | 嵌套 CV QWK |
-| 分类线调参指标 | argmax 硬标签 MAE | 概率期望 MAE |
-| GBDT | 只有 LightGBM | + sklearn HistGBDT（分类/回归）+ XGBoost（分类/回归） |
-| 删除的方法 | KNN / 单棵树 / 朴素贝叶斯 / Nystroem-SVM | 已删（旧榜尾，0.43-0.59） |
-| 集成 | 3 种，无检验 | 7 种 + 同质性/泄漏/权重三项检验 |
-| 榜单复现 | 无 | XGB 回归+offset / 泊松 / 7×二分类有序堆叠 |
-| 深度学习 | 无 | MLP 回归 / CORAL |
+| `fig1_models.png` | 10 个单模型的 CV QWK 与折间方差 | 「模型对比」页 |
+| `fig3_ensemble.png` | 7 种集成 vs 最佳单模型的差值 + bootstrap 置信区间 | 「集成是否有效」页 |
+| `fig4_winner.png` | 榜一复现三个变体 vs 本地冠军 vs 榜一分数的位置 | 「复现榜一」页 |
+| `figures/lb_private_0.66896.png` | Kaggle 提交页截图（Private 0.66896 / Public 0.66356） | 「最终成绩」页 |
 
-旧脚本存档在 `_archive/stage0/`，旧报告 `report.html` 保留作对照，不再维护。
+---
 
-## 未纳入本次对比的模型
+## 1. 目录结构
 
-随机森林（分类 / 回归）与 LightGBM 分类的搜索阶段单模型要 8~15 分钟以上，多次启动被 wall-clock 截断，因此**没有编造行**，直接从表里缺席。补齐方式：`S1_JOBS=8 python src/stage1_models.py --only 随机森林分类 随机森林回归 LightGBM分类`，跑完后依次重跑 `stage1_ensemble.py` → `stage1_audit.py` → `build_report_stage1.py`，所有文档与图会自动包含新行。
+```
+.
+├── README.md                  ← 你正在看的这份（手写，面向合作者）
+├── report_stage1.html         ← 完整报告（主交付物）
+├── 交付说明.md                 ← 一页纸清单：每个产物对应哪条要求
+├── 验收方案.md                 ← 课程给的逐条判定标准
+├── 验收差距.md                 ← 自查记录（哪条没过、为什么）
+├── 候选方法清单.md              ← 22 个候选方法按 CV 排序，标注口径
+├── submission.csv             ← Kaggle 提交文件（19,765 行）
+├── requirements.txt
+│
+├── src/                       ← 全部代码（21 个文件，见下表）
+├── outputs/                   ← 所有结果产物（csv / json / 图 / 报告 md）
+├── figures/                   ← 对外展示用图（Kaggle 截图）
+├── data/                      ← 【不在仓库里】需要自己下载，见第 2 节
+│
+└── ml-course-map.html         ← 课程知识点地图（与本次建模无关）
+```
+
+### `src/` 代码地图
+
+| 文件 | 作用 |
+|---|---|
+| `split.py` | **数据切分入口**：85/15 → 训练 50,473 / 留出测试 8,908，全局唯一的切分定义 |
+| `common.py` | 特征工程、QWK、7 个切点的学习与应用、JSON 落盘等公共件 |
+| `stage1_models.py` | 10 个传统模型：超参搜索 + 嵌套 5 折 CV（**最耗时**，全跑约 3 小时） |
+| `stage1_ensemble.py` | 7 种集成（软投票 / 分数融合 / Stacking）+ 配对 bootstrap 显著性检验 |
+| `stage1_winner.py` | 榜一范式复现：3 个变体（XGB 回归+offset / 泊松+切点 / 7×XGB 有序二分类） |
+| `stage2_dl.py` | 深度学习：MLP 回归 + CORAL 有序回归，含类别不平衡消融（`--imb`） |
+| `evaluate_test.py` | **只评 CV 冠军一次**，写 `outputs/stage1_lock.json` + `stage1_test.csv` |
+| `predict_kaggle.py` | 用锁定模型全量重训，出 `submission.csv` |
+| `method_cards.py` | 生成方法卡（S1-6）：验证集 / 超参空间 / 搜索方法 / 学到的超参 |
+| `proxy_validity.py` | 检验「搜索用 MAE、报告用 QWK」两个指标是否同向 |
+| `stage1_audit.py` | 把 `outputs/stage1_rows/*.json` 合成总账 `stage1_models.csv` |
+| `build_report_stage1.py` | 生成 `report_stage1.html` + `outputs/stage1_report.md` |
+| `build_candidates.py` | 生成 `候选方法清单.md` |
+| `build_readme.py` | 生成 `README_auto.md`（数字自动填，不覆盖本文件） |
+| `check_acceptance.py` | 一键验收：逐条判 PASS / FAIL |
+| `test_ensemble.py` | 集成正确性三连检验（`python src/test_ensemble.py` 直接跑） |
+| `build_submission_check.py` / `stage1_resume.py` / `stage1_fill_missing.py` | 提交格式核验 / 断点续跑辅助 |
+
+---
+
+## 2. 数据（仓库里没有，必须自己下载）
+
+比赛数据受 Kaggle 条款约束，不再分发，所以 `data/` 是空的。手动下载：
+
+1. 打开 https://www.kaggle.com/c/prudential-life-insurance-assessment/data
+2. 下载解压，把两个文件放进 `data/`：
+
+```
+data/train.csv   59,381 行 × 128 列，含 Response（1–8）
+data/test.csv    19,765 行 × 127 列，无 Response
+```
+
+**只做 PPT 不需要下载数据**——报告和所有 csv 都是现成的。要重跑才需要。
+
+---
+
+## 3. 环境与复现
+
+```bash
+pip install -r requirements.txt   # pandas numpy scikit-learn lightgbm xgboost mord torch matplotlib
+```
+
+主要版本：Python 3.12 / scikit-learn 1.5 / LightGBM 4.x / XGBoost 3.x / torch 2.15 (CPU)。
+16 核机器全流程约 4 小时，其中 `stage1_models.py` 占 3 小时（LightGBM 单模型搜索就 61 分钟）。
+
+**完整复现顺序**（产物已在仓库里，重跑会覆盖）：
+
+```bash
+python src/stage1_models.py            # ① 10 个模型：调参 + 嵌套 CV   【最慢】
+python src/stage1_audit.py             # ② 合成总账 stage1_models.csv
+python src/test_ensemble.py            # ③ 集成正确性 3 项检验（应全过）
+python src/stage1_ensemble.py          # ④ 7 种集成 + bootstrap 显著性
+python src/method_cards.py             # ⑤ 方法卡
+python src/proxy_validity.py           # ⑥ 代理指标同向性
+python src/evaluate_test.py            # ⑦ 锁定冠军 + 评一次留出测试集
+python src/predict_kaggle.py           # ⑧ 出 submission.csv
+python src/stage1_winner.py            # ⑨ 榜一复现（3 变体）
+python src/stage2_dl.py                # ⑩ 深度学习（MLP / CORAL）
+python src/build_report_stage1.py      # ⑪ 生成报告
+python src/check_acceptance.py         # ⑫ 一键验收
+```
+
+只复现某一个模型（几十秒到几分钟）：`python src/stage1_models.py --only Ridge回归`
+
+---
+
+## 4. 结果
+
+### 4.1 十个单模型（训练集 50,473 行，内部 5 折）
+
+| 模型 | CV QWK | 折间 σ | CV MAE | Spearman |
+|---|---|---|---|---|
+| XGBoost回归 | **0.6582** | 0.0061 | 1.342 | 0.718 |
+| LightGBM回归 | 0.6575 | 0.0065 | 1.327 | 0.714 |
+| GBDT回归 | 0.6558 | 0.0052 | 1.332 | 0.715 |
+| XGBoost分类 | 0.6547 | 0.0065 | 1.339 | 0.721 |
+| GBDT分类 | 0.6542 | 0.0063 | 1.327 | 0.720 |
+| LightGBM分类 | 0.6439 | 0.0075 | 1.199 | 0.715 |
+| 随机森林回归 | 0.6411 | 0.0058 | 1.384 | 0.708 |
+| 随机森林分类 | 0.6289 | 0.0060 | 1.401 | 0.705 |
+| Ridge回归 | 0.6206 | 0.0078 | 1.461 | 0.674 |
+| 逻辑回归 | 0.6205 | 0.0083 | 1.405 | 0.683 |
+
+出处：`outputs/stage1_models.csv`（每行对应 `outputs/stage1_rows/<模型>.json`，内含超参、切点、逐折分数）。
+调参明细：`outputs/stage1_tuning/<模型>.csv`（6 组候选 × 5 折）。
+方法卡（验证集怎么划 / 学什么超参 / 搜索方法 / 学到的超参）：`outputs/method_cards.csv`。
+
+**两个共同规律**（PPT 可直接讲）：
+
+- **回归路线 > 分类路线**：把 1–8 当连续值回归、再学 7 个切点切回整数，普遍高 0.003–0.014。
+- **梯度提升 > Bagging > 线性**：GBDT / XGB / LGB 三族几乎并列前五。
+
+### 4.2 七种集成（基模型 OOF 拼接，配对 bootstrap 1000 次）
+
+| 集成 | 基模型数 | CV QWK | 相对最佳单模型 | p 值 | 判定 |
+|---|---|---|---|---|---|
+| 分数融合·XGB+LGB | 2 | **0.6603** | **+0.0030** | **0.000** | 显著更好 |
+| 分数融合·5 回归基模型 | 5 | 0.6603 | +0.0023 | 0.016 | 显著更好 |
+| 软投票·全分类器 | 5 | 0.6591 | +0.0008 | 0.470 | 无差异 |
+| 软投票·GBDT 同族 | 4 | 0.6578 | −0.0003 | 0.748 | 无差异 |
+| 软投票·3 族(LR+RF+LGB) | 3 | 0.6548 | −0.0019 | 0.108 | 无差异 |
+| Stacking·5 分类器 | 5 | 0.6544 | −0.0031 | 0.008 | **显著更差** |
+| Stacking·树模型 | 4 | 0.6542 | −0.0037 | 0.004 | **显著更差** |
+
+出处：`outputs/stage1_ensemble.csv`；成员族覆盖见 `outputs/ensemble_members.csv`；
+基模型相关性与分歧矩阵见 `outputs/stage1_base_correlation.csv` / `stage1_base_disagreement.csv`。
+
+**结论**：分数融合有效，但增益只有 0.003（低于留出测试集的抽样误差 ±0.0065）；
+Stacking 在 5 万样本上过拟合元学习器，**显著变差**。所以最终提交用**单模型**，不用集成。
+
+### 4.3 深度学习
+
+| 模型 | CV QWK | 加权后（class weight） |
+|---|---|---|
+| 深度有序回归 CORAL | 0.6249 | 0.6051 |
+| MLP 回归 | 0.6227 | 0.5857 |
+
+出处：`outputs/stage2_dl.csv`、`outputs/stage2_dl_weighted.csv`。
+
+**结论**：两个都过 0.62 门槛，但比树模型低约 0.03。类别不平衡加权**反而更差**（−0.02 / −0.04）——
+加权改变了分数分布、切点随之漂移，而 QWK 仍按原始类别频率评，两者不匹配。这是有价值的负结果，报告里如实写了。
+
+### 4.4 最终成绩（四个口径并排）
+
+| 口径 | QWK | 与榜首 0.67938 的差 |
+|---|---|---|
+| 本地 CV（50,473 内部 5 折） | 0.6582 | −0.0212 |
+| 留出测试集（8,908，只评一次） | 0.6525 | −0.0269 |
+| Kaggle Public LB | 0.66356 | −0.01582 |
+| **Kaggle Private LB** | **0.66896** | **−0.01042** |
+
+出处：`outputs/kaggle_submissions.csv`、`outputs/stage1_test.csv`、`outputs/stage1_lock.json`。
+
+**本地比真实榜分低**（CV 低 0.011、留出测试低 0.016）——说明本地评估偏保守，
+测试集没被拿去调参（否则会反过来：本地虚高、线上掉分）。这是报告里最有说服力的一张表。
+
+---
+
+## 5. 数据协议（为什么这么切）
+
+```
+data/train.csv  59,381 行（有 Response）
+  ├─ 训练集 85%  50,473 行  → 调参 / 模型比较 / 学切点（内部 5 折 CV）
+  └─ 测试集 15%   8,908 行  → 模型锁定后由 evaluate_test.py 评一次，不参与任何挑选
+
+data/test.csv   19,765 行（无 Response）→ 只出 submission.csv
+```
+
+三条规则，`src/check_acceptance.py` 会机械核验：
+
+1. **没有选择集**。旧方案 70/15/15 里中间那 15% 既挑模型又被反复取 max，约 0.005 乐观偏差，已废弃。
+2. **测试集只读一次**。`stage1_test.csv` 只允许 1 行非空；`evaluate_test.py` 只接受 CV 冠军，没有 `--all`。
+3. **切点不外泄**。7 个切点在每折训练部分的内层 3 折 OOF 上学，不碰外层验证折。
+
+---
+
+## 6. 已知限制（PPT 里可以直接讲，别回避）
+
+| 限制 | 说明 |
+|---|---|
+| 榜一数值复现未达标（本地口径） | 最好变体 CV 0.6620 vs 榜首 0.67938，差 0.0174 > 0.015 容差。按真实 LB 差 0.0104 达标。两条口径结论不同，两个数都给 |
+| 深度模型没调优 | 只跑固定结构（2 层 256 / 60 epoch），没做超参搜索，0.62 不是它的天花板 |
+| 种子方差未评估 | DL 单 seed 跑一次，未报多 seed 均值 ± 标准差 |
+| 代理指标只验了方向 | 调参用 MAE、报告用 QWK，跨模型 Spearman −0.65（同向），但没逐组回算 QWK |
+
+---
+
+## 7. 建议的 PPT 页序（10 页）
+
+1. 题目 + 一句话结论（Private 0.66896，榜一 0.67938）
+2. 问题定义：8 类有序分级，为什么用 QWK 而不是准确率
+3. 数据与切分：85/15 + 内部 5 折（说清「测试集只读一次」）
+4. 特征工程：原始 128 列 + 缺失指示 + 关键统计量
+5. 方法总览：10 传统 + 2 深度 + 7 集成（一张表或一张架构图）
+6. 单模型结果 → `fig1_models.png`
+7. 集成检验 → `fig3_ensemble.png`（重点讲 Stacking 为什么变差）
+8. 深度学习与不平衡消融（讲负结果）
+9. 榜一复现 → `fig4_winner.png` + `figures/lb_private_0.66896.png`
+10. 结论与局限：本地偏保守、真实榜分更高、四条已知限制
+
+---
+
+## 8. 常见问题
+
+**Q：为什么没有给每个模型都报「测试集 QWK」？**
+A：测试集只能读一次。给 11 个模型各打一次分，人就会按分数挑模型，那它就成了第二个验证集。所以只有冠军有测试分。
+
+**Q：`submission.csv` 是集成还是单模型？**
+A：单模型 XGBoost回归。集成虽高 0.003，但低于留出测试集的抽样误差，且需要 5 个成员同时重训。
+
+**Q：`outputs/` 里一堆 `.log` 要管吗？**
+A：不用。日志已被 `.gitignore` 排除，只是本地运行记录。
