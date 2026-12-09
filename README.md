@@ -36,6 +36,7 @@ Kaggle 实测 **Private 0.66896 / Public 0.66356**，与榜首 0.67938 差 **0.0
 ```
 .
 ├── README.md                  ← 你正在看的这份（手写，面向合作者）
+├── README_auto.md             ← 数字版说明（build_readme.py 自动生成，不手抄数字）
 ├── report_stage1.html         ← 完整报告（主交付物）
 ├── 候选方法清单.md              ← 22 个候选方法按 CV 排序，标注口径
 ├── submission.csv             ← Kaggle 提交文件（19,765 行）
@@ -63,7 +64,7 @@ Kaggle 实测 **Private 0.66896 / Public 0.66356**，与榜首 0.67938 差 **0.0
 | `stage1_models.py` | 10 个传统模型：超参搜索 + 嵌套 5 折 CV（**最耗时**，全跑约 3 小时） |
 | `stage1_ensemble.py` | 7 种集成（软投票 / 分数融合 / Stacking）+ 配对 bootstrap 显著性检验 |
 | `stage1_winner.py` | 榜一范式复现：3 个变体（XGB 回归+offset / 泊松+切点 / 7×XGB 有序二分类） |
-| `stage2_dl.py` | 深度学习：MLP 回归 + CORAL 有序回归，含类别不平衡消融（`--imb`） |
+| `stage2_dl.py` | 深度学习：MLP 回归 + CORAL 有序回归，随机搜索调参（12 组 × 5 折）+ 类别不平衡消融（`--imb`） |
 | `evaluate_test.py` | **只评 CV 冠军一次**，写 `outputs/stage1_lock.json` + `stage1_test.csv` |
 | `predict_kaggle.py` | 用锁定模型全量重训，出 `submission.csv` |
 | `method_cards.py` | 生成方法卡（S1-6）：验证集 / 超参空间 / 搜索方法 / 学到的超参 |
@@ -115,9 +116,11 @@ python src/proxy_validity.py           # ⑥ 代理指标同向性
 python src/evaluate_test.py            # ⑦ 锁定冠军 + 评一次留出测试集
 python src/predict_kaggle.py           # ⑧ 出 submission.csv
 python src/stage1_winner.py            # ⑨ 榜一复现（3 变体）
-python src/stage2_dl.py                # ⑩ 深度学习（MLP / CORAL）
-python src/build_report_stage1.py      # ⑪ 生成报告
-python src/check_acceptance.py         # ⑫ 一键验收
+python src/stage2_dl.py                # ⑩ 深度学习：随机搜索 12 组 × 5 折 + 正式 CV
+python src/stage2_dl.py --imb weighted # ⑩b 不平衡消融（复用同批最优超参，--n-iter 0）
+python src/eval_test_dl.py             # ⑪ 两个网络评留出测试集（秩对齐后套切点）
+python src/build_report_stage1.py      # ⑫ 生成报告
+python src/check_acceptance.py         # ⑬ 一键验收
 ```
 
 只复现某一个模型（几十秒到几分钟）：`python src/stage1_models.py --only Ridge回归`
@@ -176,20 +179,34 @@ Stacking 在 5 万样本上过拟合元学习器，**显著变差**。所以最�
 
 ### 4.3 深度学习
 
-| 模型 | CV QWK | **测试 QWK** | 加权后（class weight） |
-|---|---|---|---|
-| 深度有序回归 CORAL | 0.6249 | 0.6276 | 0.6051 |
-| MLP 回归 | 0.6227 | 0.6164 | 0.5857 |
+两个网络与 10 个传统模型走**完全相同的数据协议**：同一个 `cv_splitter()`
+（StratifiedKFold 5, shuffle, seed=42）、同一个选择指标（折内 OOF 连续分数的 MAE）、
+同一套切点学习流程。区别只在搜索手段——传统模型用 `RandomizedSearchCV`，
+网络用手写随机搜索 **12 组 × 5 折**（搜索空间：lr∈logU(3e-4,5e-3)、
+weight_decay∈logU(1e-6,1e-2)、dropout∈{0,.1,.2,.3,.4}、hidden 5 种、batch∈{256,512,1024}）。
 
-出处：`outputs/stage2_dl.csv`、`outputs/stage2_dl_test.csv`、`outputs/stage2_dl_weighted.csv`。
+| 模型 | 搜到的超参 | CV 调参前 → **后** | **测试 QWK** | 加权后 CV |
+|---|---|---|---|---|
+| 深度有序回归 CORAL | lr=7.5e-4, wd=3.0e-5, dropout=0.4, 256-128-64, bs=512 | 0.6249 → **0.6336** | **0.6353** | 0.6166 |
+| MLP 回归 | lr=4.6e-4, wd=5.4e-4, dropout=0.4, 512-256-128, bs=512 | 0.6227 → **0.6252** | **0.6273** | 0.6066 |
 
-测试分的算法比树模型多一步：网络全量重训后的分数尺度会和 5 折 OOF 不同，
-直接套 OOF 学的切点会整体推偏（MLP 未对齐时只有 0.4688）。所以先按**秩**把测试分数
-映射到训练 OOF 的分布上，再套切点 —— 只用分数分布、不用任何标签（`src/eval_test_dl.py`
-的 `quantile_align`）。对齐后 MLP 0.4688 → 0.6164，CORAL 0.6076 → 0.6276。
+搜索耗时 1012s / 1435s（CPU，单折 MLP≈20s、CORAL≈16s）。两者都选了 dropout 0.4，
+原来固定的 0.2 属于正则化不足。
 
-**结论**：两个都过 0.62 门槛，但比树模型低约 0.03。类别不平衡加权**反而更差**（−0.02 / −0.04）——
-加权改变了分数分布、切点随之漂移，而 QWK 仍按原始类别频率评，两者不匹配。这是有价值的负结果，报告里如实写了。
+出处：`outputs/stage2_dl.csv`、`outputs/stage2_dl_test.csv`、`outputs/stage2_dl_weighted.csv`、
+逐组搜索日志 `outputs/stage2_tuning/*.csv`。
+
+测试分比对树模型多一步：网络全量重训后的分数尺度与 5 折 OOF 未必一致，直接套 OOF
+学的切点可能整体推偏。所以先按**秩**把测试分数映射到训练 OOF 的分布上再套切点——
+只用分数分布、不用任何标签（`src/eval_test_dl.py` 的 `quantile_align`）。
+调参后这一步已接近恒等：MLP 未对齐 0.6276 / 对齐 0.6273，CORAL 0.6351 / 0.6353。
+之前 MLP 对齐前只有 0.4688，根因是超参没调好导致输出尺度偏离，不是训练/测试分布差异。
+
+**结论**：两个都过 0.62 门槛。CORAL 0.6336 在 12 个模型里排第 8，超过随机森林分类（0.6289）、
+Ridge（0.6206）、逻辑回归（0.6205），仍低于冠军 XGBoost 回归（0.6582）约 0.025。
+类别不平衡加权**反而更差**（MLP −0.0186 / CORAL −0.0170，配对差值远超 2 倍 se）——
+加权改变了分数分布、切点随之漂移，而 QWK 仍按原始类别频率评，两者不匹配。
+这是有价值的负结果，报告里如实写了。
 
 ### 4.4 最终成绩（四个口径并排）
 

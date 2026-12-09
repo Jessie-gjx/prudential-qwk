@@ -88,8 +88,57 @@ def load_rows() -> list[dict]:
     return cards
 
 
+def load_dl_rows() -> list[dict]:
+    """深度学习两行来自 stage2_dl.csv（不是 stage1_rows/*.json）。
+
+    口径与 Stage-1 一致：同一套 5 折、同一个 neg_MAE 选择指标；差别只在
+    搜索器是自实现的随机采样，不套 sklearn 的 RandomizedSearchCV。
+    """
+    p = OUT / "stage2_dl.csv"
+    if not p.exists():
+        return []
+    d = pd.read_csv(p, encoding="utf-8-sig")
+    cards = []
+    for r in d.to_dict("records"):
+        try:
+            space = json.loads(r.get("space") or "{}")
+        except (json.JSONDecodeError, TypeError):
+            space = {}
+        try:
+            params = json.loads(r.get("params") or "{}")
+        except (json.JSONDecodeError, TypeError):
+            params = {}
+        try:
+            cuts = json.loads(r.get("cutpoints") or "[]")
+        except (json.JSONDecodeError, TypeError):
+            cuts = []
+        n_iter = int(r.get("n_iter") or 0)
+        cards.append({
+            "模型": r.get("model"),
+            "类型": "深度学习",
+            "损失函数 / 优化目标": str(r.get("loss", "")).replace("优化目标 ", ""),
+            "验证集": VALID_TEXT,
+            "需学习的超参": fmt_space(space),
+            "搜索方法": (f"随机搜索（自实现 numpy RNG），{n_iter} 组 × 5 折"
+                         if n_iter else "未搜索（固定超参）"),
+            "选择指标": "neg_mean_absolute_error（连续分数）",
+            "学到的超参": fmt_params(params),
+            "验证集外学的参数": OUTSIDE_TEXT,
+            "切点(7个)": " ".join(f"{float(c):.3f}" for c in cuts),
+            "CV_QWK": round(float(r.get("cv_qwk_mean", float("nan"))), 4),
+            "CV_QWK_std": round(float(r.get("cv_qwk_std", float("nan"))), 4),
+            "CV_QWK_逐折": r.get("cv_qwk_folds", "").replace(" | ", " "),
+            "CV_MAE": round(float(r.get("cv_mae", float("nan"))), 4),
+            "CV_Spearman": round(float(r.get("cv_spearman", float("nan"))), 4),
+            "搜索耗时s": round(float(r.get("search_seconds", float("nan"))), 1),
+            "嵌套耗时s": round(float(r.get("nested_seconds", float("nan"))), 1),
+            "备注": r.get("note", ""),
+        })
+    return cards
+
+
 def main() -> None:
-    cards = load_rows()
+    cards = load_rows() + load_dl_rows()
     df = pd.DataFrame(cards).sort_values("CV_QWK", ascending=False)
     OUT.mkdir(exist_ok=True)
     df.to_csv(OUT / "method_cards.csv", index=False, encoding="utf-8-sig")

@@ -109,7 +109,10 @@ def main():
     mc = OUT / "method_cards.csv"
     if mc.exists():
         m = pd.read_csv(mc, encoding="utf-8-sig")
-        add("S1-6 方法卡行数 = 注册表", len(m) == len(MODELS), f"{len(m)} 行 vs {len(MODELS)} 模型")
+        _dlp = OUT / "stage2_dl.csv"
+        _ndl = len(pd.read_csv(_dlp, encoding="utf-8-sig")) if _dlp.exists() else 0
+        add("S1-6 方法卡行数 = 注册表 + 深度", len(m) == len(MODELS) + _ndl,
+            f"{len(m)} 行 vs {len(MODELS)} 传统 + {_ndl} 深度")
         # 文档里的字面列名 ↔ 方法卡实际列名，同义即可（一组里命中任意一个算有）
         need = {
             "训练目标": ["训练目标", "损失函数 / 优化目标", "损失函数"],
@@ -130,6 +133,12 @@ def main():
     if dl.exists():
         d = pd.read_csv(dl, encoding="utf-8-sig")
         add("S2-1a 深度模型 1–2 个", 1 <= len(d) <= 2, f"{len(d)} 个：{list(d['model'])}")
+        # S2-1b'：与 Stage-1 同口径的超参搜索（同一套 5 折 + neg_MAE），不是空手拍超参
+        _tun = OUT / "stage2_tuning"
+        _nits = [int(v) for v in d.get("n_iter", pd.Series([0]))]
+        _files = sorted(p.name for p in _tun.glob("*.csv")) if _tun.exists() else []
+        add("S2-1b DL 调参与 Stage-1 同口径", all(n > 0 for n in _nits) and len(_files) >= 2,
+            f"搜索组数 {_nits}；stage2_tuning 文件 {len(_files)} 个")
     else:
         add("S2-1a 深度模型结果", False, "stage2_dl.csv 不存在")
 

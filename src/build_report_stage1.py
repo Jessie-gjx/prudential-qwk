@@ -310,11 +310,48 @@ def build(d) -> tuple[str, str]:
                      + _lb_block())
 
     t_dl = ""
+    dl_struct = ""
+    dl_gain = ""
     if dl is not None:
         cols_d = [("model", "模型"), ("loss", "损失"), ("cv_qwk_mean", "CV QWK"),
                   ("test_qwk", "测试 QWK"),
                   ("cv_qwk_std", "折间σ"), ("note", "早停轮数")]
         t_dl = table(dl, cols_d, {"cv_qwk_mean": f4, "cv_qwk_std": f4}, "small")
+        # 网络结构/超参不再硬编码，从 stage2_dl.csv 的 params 列还原
+        _bits = {}
+        for r in dl.to_dict("records"):
+            try:
+                p = json.loads(r.get("params") or "{}")
+            except (json.JSONDecodeError, TypeError):
+                p = {}
+            h = "-".join(str(x) for x in p.get("hidden", [])) or "?"
+            _bits[r["model"]] = (
+                f'{h}，GELU + BatchNorm + Dropout {p.get("dropout", "?")}，'
+                f'AdamW(lr={float(p.get("lr", 0)):.1e}, wd={float(p.get("weight_decay", 0)):.0e})，'
+                f'batch {p.get("batch_size", "?")}')
+        _mlp = next((v for k, v in _bits.items() if "MLP" in k), "—")
+        _cor = next((v for k, v in _bits.items() if "CORAL" in k.upper()), "—")
+        _nit = int(dl["n_iter"].max()) if "n_iter" in dl.columns else 0
+        _dmax = float(dl["cv_qwk_mean"].max())
+        _dname = dl.loc[dl["cv_qwk_mean"].idxmax(), "model"]
+        _m1 = OUT / "stage1_models.csv"
+        _trad = (float(pd.read_csv(_m1, encoding="utf-8-sig")["cv_qwk_mean"].max())
+                 if _m1.exists() else float("nan"))
+        dl_gain = (f"同口径调参后最好的是 {_dname}（CV {_dmax:.4f}），"
+                   f"已超过随机森林分类与两个线性基线，"
+                   f"与最强传统模型（{_trad:.4f}）仍差 {_trad - _dmax:.4f}。")
+        dl_struct = (
+            f'<li><b>MLP 回归</b>：{_mlp}，MSE 损失</li>'
+            f'<li><b>深度有序回归（CORAL）</b>：{_cor}，共享主干输出标量 s 与 7 个递增偏置 b，'
+            'P(y&gt;i)=σ(s−b<sub>i</sub>)，7 个二分类交叉熵联合训练 —— 显式建模"有序"，'
+            '而不是把 1-8 当连续值</li></ul>'
+            f'<p>调参与 Stage-1 同口径：训练集 50,473 行 + 同一个 StratifiedKFold(5, shuffle, seed=42)，'
+            f'随机采样 <b>{_nit} 组</b>配置，打分 = 折内 OOF 连续分数的 neg_MAE；'
+            '搜索空间 lr∈loguniform(3e-4, 5e-3)、weight_decay∈loguniform(1e-6, 1e-2)、'
+            'dropout∈{0,0.1,0.2,0.3,0.4}、hidden∈{5 种}、batch∈{256,512,1024}。'
+            '逐组结果在 <code>outputs/stage2_tuning/*.csv</code>。</p>'
+            '<div class="note">与 Stage-1 一样，搜索与评估共用同一份 5 折，'
+            'CV 分数含轻度"在验证折上选参"的乐观偏差，不是嵌套搜索 —— 这一点不掩饰。</div>')
 
     t_abl, abl_txt = "", ""
     dlw = dlw_raw
@@ -484,25 +521,23 @@ XGBoost 回归 + 逐类 offset；以及"对 i=1..7 各训 P(y&gt;i) 再差分"�
 <h2>6. Stage-2：深度学习模型</h2>
 <p>同一套预处理与划分，网络直接吃 164 维标准化向量：</p>
 <ul>
-<li><b>MLP 回归</b>：256-128-64，GELU + BatchNorm + Dropout 0.2，MSE 损失</li>
-<li><b>深度有序回归（CORAL）</b>：共享主干输出标量 s 与 7 个递增偏置 b，P(y&gt;i)=σ(s−b<sub>i</sub>)，
-7 个二分类交叉熵联合训练 —— 显式建模"有序"，而不是把 1-8 当连续值</li>
-</ul>
+{dl_struct or "<li>（本批次未跑深度学习）</li></ul>"}
 {t_dl}
 {t_abl}
 {abl_txt}
-<div class="note">深度模型在本数据上没有超过梯度提升。数据是 130 余维结构化表格、5 万行，
+<div class="note">{dl_gain}深度模型在本数据上没有超过最强的梯度提升。数据是 130 余维结构化表格、5 万行，
 这个规模是 GBDT 的主场；神经网络的收益要等到特征里有高基数类别/文本时才会出现。
 加权的机制：QWK 的分档靠 7 个切点，切点是在 OOF 分数上按分位数学的；加权把少数类（1/2/8 档）
 的分数抬高、中间档压低，分数分布整体变形，切点跟着漂移，而评价仍按原始类别频率的 QWK 算，
 于是"平衡了训练目标、破坏了分数可比性"。这是<b>损失加权与后处理切点不匹配</b>的典型失败，
-不是调参能救的（要救得把切点也按加权目标重标定）。</div>
+继续调损失权重救不回来（要救得把切点也按加权目标重新标定）。</div>
 
 <h2>7. 口径与可复现</h2>
 <pre>python src/stage1_models.py     # 10 个模型：调参 + 嵌套 CV（训练集 50,473 行）
 python src/stage1_ensemble.py   # 6 种集成 + 异质性检验
 python src/stage1_winner.py     # 榜单范式复现（2 条主线）+ Kaggle 预测
-python src/stage2_dl.py         # MLP / CORAL
+python src/stage2_dl.py         # MLP / CORAL：12 组随机搜索 + 同口径 5 折 CV
+python src/stage2_dl.py --imb weighted --n-iter 0   # 不平衡消融（复用最优超参）
 python src/stage1_audit.py      # 生成超参与协议总账、集成检验报告
 python src/predict_kaggle.py    # 全量重训 + submission.csv</pre>
 <p>明细文档：<code>outputs/stage1_protocol.md</code>（每个方法的验证集、待学超参、选择指标、
@@ -547,6 +582,10 @@ CV 冠军 **{best['model']}**（{best['source']}）：5 折 CV QWK **{float(best
                 [("variant", "变体"), ("cv_qwk_mean", "CV QWK"), ("cv_qwk_std", "折间σ")],
                 {"cv_qwk_mean": f4, "cv_qwk_std": f4}) if win is not None else "（未跑）",
           "\n\n## 4. 深度学习\n\n",
+          ("调参与 Stage-1 同口径：同一个 `cv_splitter()`（StratifiedKFold 5, shuffle, seed=42）"
+           "在 50,473 行训练集上随机采样 12 组配置，打分 = 折内 OOF 连续分数的 neg_MAE；"
+           "搜索空间与逐组结果见 `outputs/stage2_tuning/*.csv`。\n\n"
+           + re.sub(r"<[^>]+>", "", dl_gain) + "\n\n") if dl is not None else "",
           table(dl, [("model", "模型"), ("cv_qwk_mean", "CV QWK"), ("cv_qwk_std", "折间σ"),
                      ("test_qwk", "测试 QWK")],
                 {"cv_qwk_mean": f4, "cv_qwk_std": f4, "test_qwk": f4d})
@@ -557,7 +596,7 @@ CV 冠军 **{best['model']}**（{best['source']}）：5 折 CV QWK **{float(best
           ("\n" + re.sub(r"</?p>|</?b>|</?sub>", "", abl_txt) if abl_txt else ""),
           "\n\n加权的机制：QWK 的分档靠 7 个切点，切点在 OOF 分数上按分位学得；加权抬高少数类分数、"
           "压低中间档，分数分布变形导致切点漂移，而评价仍按原始类别频率算 QWK —— "
-          "**损失加权与后处理切点不匹配**，不是调参能救的。",
+          "**损失加权与后处理切点不匹配**，继续调损失权重救不回来。",
           "\n\n明细：`outputs/stage1_protocol.md`、`outputs/stage1_ensemble_check.md`、"
           "`outputs/kaggle_submission_check.md`。\n"]
     return "\n".join(html), "\n".join(md)

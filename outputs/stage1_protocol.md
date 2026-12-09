@@ -45,6 +45,8 @@
 | GBDT回归 | 回归 | 5 折 × 10,095 行 | learning_rate∈[0.03, 0.05, 0.08]; max_leaf_nodes∈[15, 31, 63]; min_samples_leaf∈[20, 50, 100]; l2_regularization∈loguniform(1e-3, 10); max_bins∈[128, 255] | neg_MAE | RandomizedSearchCV, 6 组 × 5 折 | l2_regularization=0.244, learning_rate=0.05, max_bins=128, max_leaf_nodes=63, min_samples_leaf=100 | 0.6558±0.0052 | 优化目标 平方损失（每轮拟合残差） |
 | 随机森林回归 | 回归 | 5 折 × 10,095 行 | max_depth∈[None, 14, 20, 28]; min_samples_leaf∈[1, 3, 6, 12]; max_features∈['sqrt', 0.25, 0.5] | neg_MAE | RandomizedSearchCV, 6 组 × 5 折 | min_samples_leaf=1, max_features=0.25, max_depth=28 | 0.6411±0.0058 | 优化目标 平方误差（回归树的分裂准则） |
 | Ridge回归 | 回归 | 5 折 × 10,095 行 | alpha∈loguniform(1e-2, 1e3) | neg_MAE | RandomizedSearchCV, 8 组 × 5 折 | alpha=0.01952 | 0.6206±0.0078 | 优化目标 平方损失（L2 正则） |
+| MLP回归 | 深度学习 | 5 折 × 10,095 行 | lr∈loguniform(3e-4, 5e-3); weight_decay∈loguniform(1e-6, 1e-2); dropout∈[0.0, 0.1, 0.2, 0.3, 0.4]; hidden∈[(256,128,64), (512,256), (256,128), (512,256,128), (128,64)]; batch_size∈[256, 512, 1024] | neg_MAE | 随机搜索（自实现，numpy RNG）, 12 组 × 5 折 | lr=0.0004631, weight_decay=0.0005398, dropout=0.4, hidden=[512, 256, 128], batch_size=512 | 0.6252±0.0040 | MSE（回归头） |
+| 深度有序回归CORAL | 深度学习 | 5 折 × 10,095 行 | lr∈loguniform(3e-4, 5e-3); weight_decay∈loguniform(1e-6, 1e-2); dropout∈[0.0, 0.1, 0.2, 0.3, 0.4]; hidden∈[(256,128,64), (512,256), (256,128), (512,256,128), (128,64)]; batch_size∈[256, 512, 1024] | neg_MAE | 随机搜索（自实现，numpy RNG）, 12 组 × 5 折 | lr=0.0007503, weight_decay=3.033e-05, dropout=0.4, hidden=[256, 128, 64], batch_size=512 | 0.6336±0.0069 | 7 × 二分类 BCE（累积 logit，CORAL） |
 
 ### 2.1 选择指标为什么不再用 argmax 硬标签的 MAE
 
@@ -69,6 +71,7 @@ def expected_scorer(est, X, y):          # 分类线专用
 | `Product_Info_2` 独热编码词表（19 类） | `OneHotEncoder` | 训练集 | 否 | `handle_unknown='ignore'` |
 | 7 个切点 θ₁…θ₇ | `fit_cuts()` 在 OOF 分数上做 Powell 搜索 | 训练集 OOF 分数 50,473 | 是（每折重学） | 测试集用全训练集 OOF 学的那一套 |
 | 早停轮数 `n_iter_`（GBDT 两族） | `HistGradientBoosting` 内部按 10% 验证切分早停 | 每折训练部分的 90% | 部分（在折内） | 不是搜索空间里的超参，是拟合出来的 |
+| 早停轮数（深度学习两网络） | `train_nn()` 内按 10% 早停集取值，patience=8 | 每折训练部分再切 10% | 部分（在折内） | 不是搜索空间里的超参，是拟合出来的；轮数记在行内 `note` |
 | Stacking 元学习器权重（40 维 × 8 类 + 截距） | `LogisticRegression` on OOF 概率 | 训练集 OOF | 是（留一折重训） | 见 `stage1_ensemble_check.md` |
 | 融合权重 | 固定 1/n（等权） | 不学 | 是 | 没有用测试集调权重 |
 
@@ -109,8 +112,8 @@ predict_kaggle.py:182: f"- 提交行数 {len(sub)}；Id 与 `data/test.csv` 同�
 stage1_audit.py:5: 总账里 test 列最多 1 行非空）。data/test.csv 19,765 行（无标签）只用于出 submission。
 stage1_audit.py:52: test_csv = OUT / "stage1_test.csv"
 stage1_audit.py:174: a("| Kaggle 测试集 19,765（`data/test.csv`，无标签） | 只出 `submission.csv`，成绩由 Kaggle 提交给出 | `predi
-stage1_audit.py:257: a("## 5. 静态检查：谁读了 data/test.csv\n")
-stage1_audit.py:261: a("`data/test.csv` 只允许被 `predict_kaggle.py` / `stage1_winner.py`（出 Kaggle 预测）读到；"
+stage1_audit.py:269: a("## 5. 静态检查：谁读了 data/test.csv\n")
+stage1_audit.py:273: a("`data/test.csv` 只允许被 `predict_kaggle.py` / `stage1_winner.py`（出 Kaggle 预测）读到；"
 stage1_winner.py:11: （模型比较只看这里），留出测试集 8,908 行不参与任何选择；data/test.csv 19,765 行
 stage1_winner.py:57: te = pd.read_csv(DATA / "test.csv")
 stage1_winner.py:129: 本地没有留出测试集：这里只报 5 折 CV。kaggle_raw 是 data/test.csv 的连续分数，

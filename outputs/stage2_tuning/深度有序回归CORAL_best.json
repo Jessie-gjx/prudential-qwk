@@ -1,0 +1,29 @@
+{
+  "model": "深度有序回归CORAL",
+  "kind": "coral",
+  "n_iter": 12,
+  "space": {
+    "lr": "loguniform(3e-4, 5e-3)",
+    "weight_decay": "loguniform(1e-6, 1e-2)",
+    "dropout": "[0.0, 0.1, 0.2, 0.3, 0.4]",
+    "hidden": "[(256,128,64), (512,256), (256,128), (512,256,128), (128,64)]",
+    "batch_size": "[256, 512, 1024]"
+  },
+  "best_cfg": {
+    "lr": 0.0007502924238709242,
+    "weight_decay": 3.032765451962617e-05,
+    "dropout": 0.4,
+    "hidden": [
+      256,
+      128,
+      64
+    ],
+    "batch_size": 512
+  },
+  "best_score": 1.3151835224518398,
+  "best_std": 0.006684154688010235,
+  "scoring": "neg_mean_absolute_error（折内 OOF 连续分数）",
+  "cv": "StratifiedKFold(5, shuffle=True, random_state=42) on 50,473 train rows",
+  "search_seconds": 1434.9,
+  "early_stop": "每折训练部分再切 10% 作早停集，patience=8"
+}

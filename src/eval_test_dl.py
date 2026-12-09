@@ -19,6 +19,7 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
     os.environ[_v] = "6"
 
 import argparse
+import json
 import sys
 import time
 from datetime import datetime
@@ -58,13 +59,17 @@ def eval_one(kind: str, name: str, epochs: int, seed: int) -> dict:
     y_tr_np = np.asarray(y_tr)
     t0 = time.time()
 
+    # 超参取 stage2_dl.py 调参落盘的那一份（与 5 折 CV 用的是同一组）
+    _dl = pd.read_csv(OUT / "stage2_dl.csv", encoding="utf-8-sig").set_index("model")
+    cfg = json.loads(_dl.loc[name, "params"]) if name in _dl.index else None
+
     pre_full = clone(pre)
     Xa_all = pre_full.fit_transform(X_tr, y_tr)
     X_te_t = pre_full.transform(X_te)
 
     Xa, Xv, ya, yv = train_test_split(
         Xa_all, y_tr_np, test_size=0.1, random_state=seed, stratify=y_tr_np)
-    model, ep = D.train_nn(kind, Xa, ya, Xv, yv, epochs, seed)
+    model, ep = D.train_nn(kind, Xa, ya, Xv, yv, epochs, seed, cfg=cfg)
 
     s_te_raw = D.predict(model, X_te_t, kind)
 
@@ -76,7 +81,6 @@ def eval_one(kind: str, name: str, epochs: int, seed: int) -> dict:
 
     _dl = pd.read_csv(OUT / "stage2_dl.csv", encoding="utf-8-sig").set_index("model")
     cv_qwk = float(_dl.loc[name, "cv_qwk_mean"])      # 用原始 CV 值，不在这里重算
-
     rec = {
         "model": name,
         "family": "深度学习",

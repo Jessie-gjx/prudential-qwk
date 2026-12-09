@@ -1,0 +1,29 @@
+{
+  "model": "MLP回归",
+  "kind": "mlp",
+  "n_iter": 12,
+  "space": {
+    "lr": "loguniform(3e-4, 5e-3)",
+    "weight_decay": "loguniform(1e-6, 1e-2)",
+    "dropout": "[0.0, 0.1, 0.2, 0.3, 0.4]",
+    "hidden": "[(256,128,64), (512,256), (256,128), (512,256,128), (128,64)]",
+    "batch_size": "[256, 512, 1024]"
+  },
+  "best_cfg": {
+    "lr": 0.0004630625698972648,
+    "weight_decay": 0.0005397539297668069,
+    "dropout": 0.4,
+    "hidden": [
+      512,
+      256,
+      128
+    ],
+    "batch_size": 512
+  },
+  "best_score": 1.337422491353369,
+  "best_std": 0.007936364799471261,
+  "scoring": "neg_mean_absolute_error（折内 OOF 连续分数）",
+  "cv": "StratifiedKFold(5, shuffle=True, random_state=42) on 50,473 train rows",
+  "search_seconds": 1011.9,
+  "early_stop": "每折训练部分再切 10% 作早停集，patience=8"
+}

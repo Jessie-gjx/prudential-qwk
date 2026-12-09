@@ -30,6 +30,21 @@ def _tf(x):
         return "—"
 
 
+def _dl_params(r) -> str:
+    """深度学习行的超参：从 stage2_dl.csv 的 params JSON 拼，不硬编码。"""
+    try:
+        p = json.loads(r["params"])
+    except Exception:
+        return "—"
+    hid = "-".join(str(int(h)) for h in p.get("hidden", []))
+    s = (f"lr={p['lr']:.3g}, wd={p['weight_decay']:.3g}, "
+         f"dropout={p['dropout']}, hidden={hid}, bs={p['batch_size']}")
+    n = r.get("n_iter")
+    if n is not None and not pd.isna(n) and int(n) > 0:
+        s += f"（{int(n)} 组随机搜索）"
+    return s
+
+
 def main():
     models = pd.read_csv(OUT / "stage1_models.csv")
     dl = pd.read_csv(OUT / "stage2_dl.csv") if (OUT / "stage2_dl.csv").exists() else None
@@ -53,7 +68,7 @@ def main():
             rows.append([r["model"], "深度学习", r["route"],
                          f"{r['cv_qwk_mean']:.4f}±{r['cv_qwk_std']:.4f}",
                          _tf(r.get("test_qwk")),
-                         "lr=1.5e-3, batch=512, 早停", r["loss"], int(r["seconds"] // 60)])
+                         _dl_params(r), r["loss"], int(r["seconds"] // 60)])
     if ens is not None:
         for _, r in ens.iterrows():
             rows.append([r["ensemble"], "集成", "概率/分数融合 + 切点",
@@ -123,7 +138,8 @@ def main():
     a("5. **集成重做并加检验**：软投票 / Stacking / 分数融合，逐个查基模型同质性（相关系数中位 0.95）、"
       "元特征是否 OOF、权重是否归一、是否真的超过最强单模型。")
     a("6. **榜单第一范式复现**：XGB 回归 + offset、XGB 泊松 + 切点、7×二分类有序堆叠。")
-    a("7. **Stage-2 深度学习**：实体嵌入 MLP 回归 + CORAL 有序回归。")
+    a("7. **Stage-2 深度学习**：MLP 回归 + CORAL 有序回归（同样吃 164 维标准化向量，无实体嵌入）；"
+      "与 Stage-1 同口径随机搜索调参（12 组 × 5 折），另做类别不平衡加权消融（负结果）。")
     a("")
     a("明细：`outputs/stage1_protocol.md`（超参与验证机制）、`outputs/stage1_ensemble_check.md`"
       "（集成检验）、`outputs/kaggle_submission_check.md`（提交核对）、`report_stage1.html`。\n")

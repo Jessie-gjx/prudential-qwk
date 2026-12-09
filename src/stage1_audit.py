@@ -181,13 +181,24 @@ def protocol_md(df: pd.DataFrame, f: dict) -> str:
       "两者不是一回事（本节末尾有量化）。\n")
     a("| 方法 | 线 | CV 验证集 | 待学超参（搜索空间） | 选择指标 | 搜索方法 | 学到的超参 | CV QWK | loss func |")
     a("|---|---|---|---|---|---|---|---|---|")
-    for _, r in df.iterrows():
+    # 深度学习两行来自 stage2_dl.csv，与 Stage-1 同表呈现（同一套 5 折、同一个 neg_MAE）
+    df_all = df
+    _dlp = OUT / "stage2_dl.csv"
+    if _dlp.exists():
+        _d2 = pd.read_csv(_dlp, encoding="utf-8-sig")
+        df_all = pd.concat([df, _d2.reindex(columns=df.columns)], ignore_index=True)
+    for _, r in df_all.iterrows():
         sp = fmt_space(r.get("space", ""))
+        _dl_row = r["family"] == "深度学习"
         sel = "neg_expected_MAE" if r["family"] == "分类" else "neg_MAE"
         n_iter = r.get("n_iter", 0)
+        # 深度学习的搜索是自实现的随机采样（空间同为 5 折、同为 neg_MAE），
+        # 不套 sklearn 的 RandomizedSearchCV，这里如实区分，不混成一个名字。
+        _meth = ("随机搜索（自实现，numpy RNG）" if f"{n_iter}" not in ("0", "0.0")
+                 else "未搜索（固定超参）") if _dl_row else "RandomizedSearchCV"
         a(f"| {r['model']} | {r['family']} | 5 折 × {f['val_ids'][0]:,} 行 | {sp} | "
           f"{sel} | "
-          f"RandomizedSearchCV, {n_iter} 组 × {N_FOLDS} 折 | {fmt_params(r.get('params', ''))} | "
+          f"{_meth}, {n_iter} 组 × {N_FOLDS} 折 | {fmt_params(r.get('params', ''))} | "
           f"{r['cv_qwk_mean']:.4f}±{r['cv_qwk_std']:.4f} | "
           f"{r.get('loss', '')} |")
     a("")
@@ -210,6 +221,7 @@ def protocol_md(df: pd.DataFrame, f: dict) -> str:
     a("| `Product_Info_2` 独热编码词表（19 类） | `OneHotEncoder` | 训练集 | 否 | `handle_unknown='ignore'` |")
     a(f"| 7 个切点 θ₁…θ₇ | `fit_cuts()` 在 OOF 分数上做 Powell 搜索 | 训练集 OOF 分数 {f['n_train']:,} | 是（每折重学） | 测试集用全训练集 OOF 学的那一套 |")
     a("| 早停轮数 `n_iter_`（GBDT 两族） | `HistGradientBoosting` 内部按 10% 验证切分早停 | 每折训练部分的 90% | 部分（在折内） | 不是搜索空间里的超参，是拟合出来的 |")
+    a("| 早停轮数（深度学习两网络） | `train_nn()` 内按 10% 早停集取值，patience=8 | 每折训练部分再切 10% | 部分（在折内） | 不是搜索空间里的超参，是拟合出来的；轮数记在行内 `note` |")
     a("| Stacking 元学习器权重（40 维 × 8 类 + 截距） | `LogisticRegression` on OOF 概率 | 训练集 OOF | 是（留一折重训） | 见 `stage1_ensemble_check.md` |")
     a("| 融合权重 | 固定 1/n（等权） | 不学 | 是 | 没有用测试集调权重 |")
     a("")
